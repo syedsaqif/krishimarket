@@ -2,7 +2,7 @@
 OTP generation, hashing, verification, and SMS delivery.
 
 SMS is sent via 2Factor.in (India-optimized, good test mode).
-When SMS_API_KEY is not set, OTPs are logged to the console for local dev.
+Local development can return test codes without an SMS provider.
 """
 
 import os
@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 import httpx
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
-from sqlalchemy import func as sa_func
+from sqlalchemy import func as sa_func, update
 
 from app.models import OtpRequest, OtpPurpose
 
@@ -34,6 +34,14 @@ RESEND_COOLDOWN_SECONDS = 60      # minimum seconds between OTP sends
 
 SMS_API_KEY = os.getenv("SMS_API_KEY", "").strip()
 SMS_API_BASE = "https://2factor.in/API/V1"
+
+
+def local_otp_enabled() -> bool:
+    return (
+        not SMS_API_KEY
+        and not os.getenv("RENDER")
+        and os.getenv("ENVIRONMENT", "development").strip().lower() in {"development", "dev", "local"}
+    )
 
 
 # ── OTP generation and hashing ───────────────────────────────────────
@@ -93,7 +101,7 @@ def check_rate_limit(db: Session, phone: str, purpose: OtpPurpose) -> None:
             OtpRequest.phone_number == phone,
             OtpRequest.purpose == purpose,
         )
-        .order_by(OtpRequest.created_at.desc())
+        .order_by(OtpRequest.created_at.desc(), OtpRequest.id.desc())
         .first()
     )
     if last_request and last_request.created_at:
@@ -146,22 +154,19 @@ def create_otp_record(
     return record, otp_plain
 
 
-def get_latest_valid_otp(
+def get_latest_otp(
     db: Session, phone: str, purpose: OtpPurpose
 ) -> OtpRequest | None:
     """
-    Return the most recent unused, unexpired OTP for the given phone + purpose.
+    Return the newest OTP, even if it has already been used.
     """
-    now = datetime.now(timezone.utc)
     return (
         db.query(OtpRequest)
         .filter(
             OtpRequest.phone_number == phone,
             OtpRequest.purpose == purpose,
-            OtpRequest.is_used == False,  # noqa: E712
-            OtpRequest.expires_at > now,
         )
-        .order_by(OtpRequest.created_at.desc())
+        .order_by(OtpRequest.created_at.desc(), OtpRequest.id.desc())
         .first()
     )
 
@@ -174,25 +179,36 @@ def verify_and_consume_otp(
 
     Returns True on success, raises ValueError on failure.
     """
-    record = get_latest_valid_otp(db, phone, purpose)
-    if not record:
-        raise ValueError("No valid OTP found. It may have expired — please request a new one.")
+    record = get_latest_otp(db, phone, purpose)
+    if not record or record.is_used:
+        raise ValueError("No valid OTP found. Please request a new one.")
 
     check_attempt_limit(record)
-
-    # Increment attempt count regardless of outcome
-    record.attempt_count += 1
-
-    if not verify_otp_hash(otp_plain, record.otp_hash):
-        db.commit()
-        remaining = MAX_VERIFY_ATTEMPTS - record.attempt_count
-        raise ValueError(
-            f"Incorrect OTP. {remaining} attempt(s) remaining."
+    valid = verify_otp_hash(otp_plain, record.otp_hash)
+    result = db.execute(
+        update(OtpRequest)
+        .where(
+            OtpRequest.id == record.id,
+            OtpRequest.is_used.is_(False),
+            OtpRequest.expires_at > datetime.now(timezone.utc),
+            OtpRequest.attempt_count < MAX_VERIFY_ATTEMPTS,
         )
+        .values(
+            attempt_count=OtpRequest.attempt_count + 1,
+            is_used=valid,
+        )
+        .execution_options(synchronize_session=False)
+    )
 
-    # Success — mark as used
-    record.is_used = True
-    db.commit()
+    if result.rowcount != 1:
+        raise ValueError("No valid OTP found. Please request a new one.")
+    if not valid:
+        db.refresh(record)
+        remaining = MAX_VERIFY_ATTEMPTS - record.attempt_count
+        db.commit()
+        raise ValueError(f"Incorrect OTP. {remaining} attempt(s) remaining.")
+
+    # The caller commits the OTP and the account change together.
     return True
 
 
@@ -202,18 +218,13 @@ async def send_otp_sms(phone: str, otp: str) -> bool:
     """
     Send the OTP via 2Factor.in SMS API.
 
-    When SMS_API_KEY is not configured, logs the OTP to console for dev/testing.
-    IMPORTANT: In production, NEVER log the plaintext OTP.
+    Local development can bypass SMS delivery when no provider is configured.
     """
     if not SMS_API_KEY:
-        # Dev mode — log to console (ONLY in development!)
-        logger.warning(
-            "[OTP DEV MODE] OTP for %s: %s  "
-            "(Set SMS_API_KEY to enable real SMS delivery)",
-            phone,
-            otp,
-        )
-        return True
+        if local_otp_enabled():
+            return True
+        logger.error("SMS delivery is unavailable because the SMS provider is not configured")
+        return False
 
     try:
         # 2Factor.in transactional SMS API
@@ -223,12 +234,12 @@ async def send_otp_sms(phone: str, otp: str) -> bool:
             data = response.json()
 
         if data.get("Status") == "Success":
-            logger.info("[OTP] SMS sent successfully to %s", phone)
+            logger.info("[OTP] SMS sent successfully")
             return True
         else:
-            logger.error("[OTP] SMS send failed: %s", data)
+            logger.error("[OTP] SMS provider rejected delivery")
             return False
 
     except Exception as e:
-        logger.error("[OTP] SMS send error: %s", e)
+        logger.error("[OTP] SMS delivery failed (%s)", type(e).__name__)
         return False

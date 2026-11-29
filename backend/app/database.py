@@ -6,13 +6,20 @@ from sqlalchemy.orm import sessionmaker
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL") or "sqlite:///./krishimarket.db"
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    if os.getenv("RENDER") or os.getenv("ENVIRONMENT", "").strip().lower() == "production":
+        raise RuntimeError("DATABASE_URL must be configured for hosted deployments")
+    DATABASE_URL = "sqlite:///./krishimarket.db"
+
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 connect_args = {}
 if DATABASE_URL.startswith("sqlite"):
     connect_args["check_same_thread"] = False
 
-engine = create_engine(DATABASE_URL, connect_args=connect_args)
+engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
 
 # SQLite does not enforce declared foreign keys unless every connection enables
 # this pragma. PostgreSQL/Supabase enforce them by default.

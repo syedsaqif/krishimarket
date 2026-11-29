@@ -25,14 +25,6 @@ class RatingCreate(BaseModel):
     rating_value: int = Field(..., ge=1, le=5)
     comment: Optional[str] = Field(default=None, max_length=500)
 
-    # Sanitize comment to prevent XSS
-    @classmethod
-    def __get_validators__(cls):
-        yield cls.validate
-
-    @classmethod
-    def validate(cls, v):
-        return v
 
 
 class RatingResponse(BaseModel):
@@ -67,7 +59,7 @@ def create_rating(
 ):
     """
     Rate the other party after a completed transaction.
-    Only allowed when payment_status == 'delivered'.
+    Allowed after confirmed payment or completed delivery.
     One rating per person per transaction.
     """
     # Verify transaction exists and is delivered
@@ -101,6 +93,11 @@ def create_rating(
     else:
         ratee_id = farmer_id
 
+    # Lock the rated user before adding the rating and updating the aggregate.
+    db.query(User).filter(User.id == ratee_id).update(
+        {User.total_ratings: User.total_ratings}, synchronize_session=False,
+    )
+
     # Check unique constraint — one rating per person per transaction
     existing = (
         db.query(Rating)
@@ -127,11 +124,10 @@ def create_rating(
         comment=comment,
     )
     db.add(rating)
+    db.flush()
+    _recompute_user_rating(db, ratee_id)
     db.commit()
     db.refresh(rating)
-
-    # Recompute ratee's average rating
-    _recompute_user_rating(db, ratee_id)
 
     return RatingResponse(
         id=rating.id,
@@ -204,4 +200,3 @@ def _recompute_user_rating(db: Session, user_id: int) -> None:
     if user:
         user.average_rating = round(float(avg_val), 2) if avg_val else None
         user.total_ratings = count or 0
-        db.commit()

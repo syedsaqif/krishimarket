@@ -2,10 +2,12 @@
 Buyer verification router — lightweight admin-reviewed verification.
 """
 
-import io
+import re
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Query
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from typing import Optional
@@ -15,7 +17,7 @@ from app.models import (
     VerificationRequest, VerificationStatus, User, UserRole,
 )
 from app.auth import get_current_user
-from app.services.storage_service import save_file, StorageError
+from app.services.storage_service import UPLOAD_DIR, save_file, StorageError
 from app.services.notification_service import notify_verification_update
 from app.rate_limiter import create_rate_limiter
 
@@ -82,9 +84,8 @@ async def apply_for_verification(
     document_url = None
     if id_document:
         try:
-            content = io.BytesIO(await id_document.read())
             document_url = save_file(
-                content,
+                id_document.file,
                 id_document.filename or "document",
                 category="verification",
                 content_type=id_document.content_type,
@@ -103,6 +104,48 @@ async def apply_for_verification(
     db.refresh(request)
 
     return _to_response(request)
+
+
+def _verification_document(filename: str) -> FileResponse:
+    if not re.fullmatch(r"[a-f0-9]{32}\.(?:webp|pdf)", filename):
+        raise HTTPException(status_code=404, detail="Document not found")
+    directory = (UPLOAD_DIR / "verification").resolve()
+    path = (directory / filename).resolve()
+    if path.parent != directory or not path.is_file():
+        raise HTTPException(status_code=404, detail="Document not found")
+    return FileResponse(path, headers={"Content-Security-Policy": "sandbox"})
+
+
+@router.get("/verification/requests/{request_id}/document")
+def read_verification_document(
+    request_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    record = db.get(VerificationRequest, request_id)
+    if not record or not record.id_document_url:
+        raise HTTPException(status_code=404, detail="Document not found")
+    if record.user_id != current_user.id and current_user.role != UserRole.admin:
+        raise HTTPException(status_code=403, detail="You do not have access to this document")
+    filename = urlsplit(record.id_document_url).path.rsplit("/", 1)[-1]
+    return _verification_document(filename)
+
+
+@router.api_route("/uploads/verification/{filename:path}", methods=["GET", "HEAD"], include_in_schema=False)
+def read_legacy_verification_document(
+    filename: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    # Intercept the original URL before the public uploads mount.
+    record = db.query(VerificationRequest).filter(
+        VerificationRequest.id_document_url == f"/uploads/verification/{filename}"
+    ).first()
+    if not record:
+        raise HTTPException(status_code=404, detail="Document not found")
+    if record.user_id != current_user.id and current_user.role != UserRole.admin:
+        raise HTTPException(status_code=403, detail="You do not have access to this document")
+    return _verification_document(filename)
 
 
 @router.get("/verification/status", response_model=list[VerificationResponse])

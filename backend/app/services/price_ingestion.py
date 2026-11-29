@@ -114,7 +114,7 @@ def _fetch_page(
         except requests.exceptions.RequestException as e:
             print(
                 f"[price_ingestion] Attempt {attempt} failed for "
-                f"{commodity} (state={state}, date={arrival_date}): {e}"
+                f"{commodity} (state={state}, date={arrival_date}): {type(e).__name__}"
             )
             if attempt == MAX_RETRIES:
                 print(
@@ -251,7 +251,7 @@ def fetch_live_prices(
         db.expunge_all()
         return results
     except Exception as e:
-        print(f"[price_ingestion] Live fetch error: {e}")
+        print(f"[price_ingestion] Live fetch error: {type(e).__name__}")
         db.rollback()
         return []
     finally:

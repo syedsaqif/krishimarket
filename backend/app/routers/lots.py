@@ -1,11 +1,11 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import func
 from pydantic import BaseModel, Field, field_validator
 
 from app.database import get_db
-from app.models import Lot, User, UserRole, QualityGrade, LotStatus
+from app.models import Hub, Lot, User, UserRole, QualityGrade, LotStatus
 from app.auth import get_current_user
 from app.sanitize import sanitize_string
 from app.rate_limiter import create_rate_limiter
@@ -123,6 +123,8 @@ def create_lot(
         raise HTTPException(status_code=403, detail="Only farmers can create lots")
 
     assigned_hub_id = payload.hub_id
+    if assigned_hub_id is not None and db.get(Hub, assigned_hub_id) is None:
+        raise HTTPException(status_code=422, detail="Selected hub does not exist")
     if assigned_hub_id is None:
         matched_hub, _ = match_hub(
             db,
@@ -160,6 +162,7 @@ def list_my_lots(
         raise HTTPException(status_code=403, detail="Only farmers can view their own lots")
     lots = (
         db.query(Lot)
+        .options(selectinload(Lot.farmer), selectinload(Lot.hub))
         .filter(Lot.farmer_id == current_user.id)
         .order_by(Lot.created_at.desc())
         .all()
@@ -178,7 +181,7 @@ def list_lots(
     offset: int = Query(default=0, ge=0, description="Number of results to skip"),
     db: Session = Depends(get_db),
 ):
-    query = db.query(Lot)
+    query = db.query(Lot).options(selectinload(Lot.farmer), selectinload(Lot.hub))
     if commodity:
         query = query.filter(func.lower(Lot.commodity) == commodity.lower())
     if state:

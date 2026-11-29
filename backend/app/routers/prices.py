@@ -69,39 +69,26 @@ def get_prices(
     if district:
         query = query.filter(func.lower(PriceRecord.district) == district.lower())
 
-    query = query.order_by(PriceRecord.arrival_date.desc())
+    def recent_records() -> list[PriceRecord]:
+        dates = (
+            query.with_entities(PriceRecord.arrival_date)
+            .filter(PriceRecord.arrival_date.is_not(None))
+            .distinct()
+            .order_by(PriceRecord.arrival_date.desc())
+            .limit(days)
+            .subquery()
+        )
+        return (
+            query.join(dates, PriceRecord.arrival_date == dates.c.arrival_date)
+            .order_by(PriceRecord.arrival_date.desc(), PriceRecord.id.desc())
+            .limit(limit)
+            .all()
+        )
 
-    results = query.all()
-
-    # If no results in the DB, trigger a live fetch from data.gov.in
+    results = recent_records()
     if not results and commodity and state:
         from app.services.price_ingestion import fetch_live_prices
 
-        live_results = fetch_live_prices(
-            commodity=commodity, state=state, district=district
-        )
-        if live_results:
-            # Re-query from DB after the live fetch populated it
-            query = db.query(PriceRecord)
-            if commodity:
-                query = query.filter(
-                    func.lower(PriceRecord.commodity) == commodity.lower()
-                )
-            if state:
-                query = query.filter(
-                    func.lower(PriceRecord.state) == state.lower()
-                )
-            if district:
-                query = query.filter(
-                    func.lower(PriceRecord.district) == district.lower()
-                )
-            query = query.order_by(PriceRecord.arrival_date.desc())
-            results = query.all()
-
-    distinct_dates = sorted(
-        {r.arrival_date for r in results if r.arrival_date}, reverse=True
-    )[:days]
-    filtered = [r for r in results if r.arrival_date in distinct_dates]
-
-    # Enforce result limit
-    return filtered[:limit]
+        if fetch_live_prices(commodity=commodity, state=state, district=district):
+            results = recent_records()
+    return results

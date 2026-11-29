@@ -1,5 +1,7 @@
+import logging
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, joinedload
 from pydantic import BaseModel, Field, field_validator
 
@@ -13,6 +15,15 @@ from app.services.notification_service import (
 )
 
 router = APIRouter(prefix="/offers", tags=["offers"])
+logger = logging.getLogger(__name__)
+
+
+def _notify_after_commit(notify, db: Session, *args) -> None:
+    try:
+        notify(db, *args)
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Could not record an offer notification")
 
 
 # ── Request schemas ──────────────────────────────────────────────────
@@ -113,12 +124,12 @@ def create_offer(
     if not lot:
         raise HTTPException(status_code=404, detail="Lot not found")
 
-    # Only allow offers on available lots
-    if lot.status != LotStatus.available:
-        raise HTTPException(
-            status_code=400,
-            detail="This lot is no longer available for offers",
-        )
+    # Serialize offer creation and acceptance on the same lot row.
+    locked = db.query(Lot).filter(
+        Lot.id == lot.id, Lot.status == LotStatus.available,
+    ).update({Lot.status: Lot.status}, synchronize_session=False)
+    if not locked:
+        raise HTTPException(status_code=400, detail="This lot is no longer available for offers")
 
     # Prevent duplicate pending offers from the same buyer on the same lot
     existing_offer = (
@@ -148,7 +159,7 @@ def create_offer(
     db.refresh(offer)
 
     # Notify the farmer about the new offer
-    notify_new_offer(db, lot.farmer_id, current_user.name, lot.commodity, offer.id)
+    _notify_after_commit(notify_new_offer, db, lot.farmer_id, current_user.name, lot.commodity, offer.id)
 
     return offer
 
@@ -292,23 +303,24 @@ def accept_offer(
             detail=f"Cannot accept an offer that is already {offer.status.value}",
         )
 
-    lot = db.query(Lot).filter(Lot.id == offer.lot_id).first()
-    if not lot or lot.status != LotStatus.available:
-        status_val = lot.status.value if lot else "unavailable"
-        raise HTTPException(
-            status_code=400,
-            detail=f"Lot is no longer available (currently {status_val})",
-        )
+    reserved = db.query(Lot).filter(
+        Lot.id == offer.lot_id, Lot.status == LotStatus.available,
+    ).update({Lot.status: LotStatus.reserved}, synchronize_session=False)
+    if not reserved:
+        raise HTTPException(status_code=400, detail="Lot is no longer available")
 
-    offer.status = OfferStatus.accepted
+    accepted = db.query(Offer).filter(
+        Offer.id == offer.id, Offer.status == OfferStatus.pending,
+    ).update({Offer.status: OfferStatus.accepted}, synchronize_session=False)
+    if not accepted:
+        raise HTTPException(status_code=400, detail="Offer is no longer pending")
 
+    lot = db.get(Lot, offer.lot_id)
     transaction = Transaction(
         offer_id=offer.id,
         final_price_per_kg=offer.offered_price_per_kg,
     )
     db.add(transaction)
-
-    lot.status = LotStatus.reserved
 
     # Auto-reject any other competing pending offers on this lot
     other_pending = (
@@ -318,13 +330,14 @@ def accept_offer(
     )
     for other in other_pending:
         other.status = OfferStatus.rejected
-        notify_offer_rejected(db, other.buyer_id, lot.commodity, other.id)
 
     db.commit()
     db.refresh(offer)
 
     # Notify the buyer that their offer was accepted
-    notify_offer_accepted(db, offer.buyer_id, lot.commodity, offer.id)
+    _notify_after_commit(notify_offer_accepted, db, offer.buyer_id, lot.commodity, offer.id)
+    for other in other_pending:
+        _notify_after_commit(notify_offer_rejected, db, other.buyer_id, lot.commodity, other.id)
 
     return offer
 
@@ -345,12 +358,20 @@ def reject_offer(
             detail=f"Cannot reject an offer that is already {offer.status.value}",
         )
 
-    offer.status = OfferStatus.rejected
+    db.query(Lot).filter(Lot.id == offer.lot_id).update(
+        {Lot.status: Lot.status}, synchronize_session=False,
+    )
+    rejected = db.query(Offer).filter(
+        Offer.id == offer.id, Offer.status == OfferStatus.pending,
+    ).update({Offer.status: OfferStatus.rejected}, synchronize_session=False)
+    if not rejected:
+        raise HTTPException(status_code=400, detail="Offer is no longer pending")
+
     db.commit()
     db.refresh(offer)
 
     # Notify the buyer that their offer was rejected
     lot = db.query(Lot).filter(Lot.id == offer.lot_id).first()
-    notify_offer_rejected(db, offer.buyer_id, lot.commodity if lot else "lot", offer.id)
+    _notify_after_commit(notify_offer_rejected, db, offer.buyer_id, lot.commodity if lot else "lot", offer.id)
 
     return offer

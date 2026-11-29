@@ -35,6 +35,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 
 revision: str = "d1e4f9a2b3c5"
@@ -64,7 +65,7 @@ def upgrade() -> None:
                 "has_kisan_rail_station",
                 sa.Boolean(),
                 nullable=False,
-                server_default=sa.text("0"),
+                server_default=sa.false(),
             ),
             sa.Column("kisan_rail_station_name", sa.String(), nullable=True),
             sa.PrimaryKeyConstraint("id"),
@@ -80,7 +81,7 @@ def upgrade() -> None:
             sa.text(
                 """
                 INSERT INTO hubs (name, district, state, has_kisan_rail_station)
-                SELECT DISTINCT market, district, state, 0
+                SELECT DISTINCT market, district, state, FALSE
                 FROM price_records
                 WHERE market IS NOT NULL
                   AND district IS NOT NULL
@@ -112,7 +113,7 @@ def upgrade() -> None:
                 "verified",
                 sa.Boolean(),
                 nullable=False,
-                server_default=sa.text("0"),
+                server_default=sa.false(),
             ),
             sa.PrimaryKeyConstraint("id"),
         )
@@ -146,37 +147,23 @@ def upgrade() -> None:
         new_tx_columns.append(
             sa.Column(
                 "delivery_method",
-                sa.Enum(
-                    "pending",
-                    "buyer_pickup",
-                    "local_transporter",
-                    "kisan_rail",
-                    "consolidated_truck",
-                    name="deliverymethod",
-                ),
+                sa.String(),
                 nullable=False,
                 server_default="pending",
             )
         )
     if "delivery_status" not in tx_columns:
-        new_tx_columns.append(
-            sa.Column(
-                "delivery_status",
-                sa.Enum(
-                    "listed",
-                    "hub_checkin_pending",
-                    "verified_at_hub",
-                    "dispatched",
-                    "in_transit",
-                    "delivered",
-                    "rejected",
-                    "disputed",
-                    name="deliverystatus",
-                ),
-                nullable=False,
-                server_default="listed",
-            )
+        statuses = (
+            "listed", "hub_checkin_pending", "verified_at_hub", "dispatched",
+            "in_transit", "delivered", "rejected", "disputed",
         )
+        status_type = sa.Enum(*statuses, name="deliverystatus")
+        if bind.dialect.name == "postgresql":
+            status_type = postgresql.ENUM(*statuses, name="deliverystatus", create_type=False)
+            status_type.create(bind, checkfirst=True)
+        new_tx_columns.append(sa.Column(
+            "delivery_status", status_type, nullable=False, server_default="listed",
+        ))
     if "hub_checkin_photo_url" not in tx_columns:
         new_tx_columns.append(
             sa.Column("hub_checkin_photo_url", sa.String(), nullable=True)

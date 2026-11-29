@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { apiFetch, resolveApiUrl } from "@/lib/api";
+import { apiFetch, apiFetchBlob } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +57,28 @@ function AdminVerificationInner() {
   const [actionId, setActionId] = useState<number | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [dialogAction, setDialogAction] = useState<"approve" | "reject" | null>(null);
+
+  async function viewDocument(id: number) {
+    const preview = window.open("about:blank", "_blank");
+    if (preview) preview.opener = null;
+    try {
+      const document = await apiFetchBlob(`/verification/requests/${id}/document`);
+      const url = URL.createObjectURL(document);
+      if (preview && !preview.closed && document.type === "image/webp") {
+        preview.location.replace(url);
+      } else {
+        preview?.close();
+        const download = window.document.createElement("a");
+        download.href = url;
+        download.download = document.type === "application/pdf" ? "verification.pdf" : "verification.webp";
+        download.click();
+      }
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (error) {
+      preview?.close();
+      toast.error(error instanceof Error ? error.message : t("loadFailed"));
+    }
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -154,16 +176,15 @@ function AdminVerificationInner() {
               </CardHeader>
               <CardContent className="flex flex-wrap items-center gap-2">
                 {r.id_document_url && (
-                  <a
-                    href={resolveApiUrl(r.id_document_url)}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => void viewDocument(r.id)}
                     className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary"
                   >
                     <FileText className="h-4 w-4" />
                     {t("viewDocument")}
                     <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                  </button>
                 )}
                 {r.status === "pending" && (
                   <span className="ml-auto inline-flex gap-2">

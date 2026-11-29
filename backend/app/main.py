@@ -1,18 +1,23 @@
 import os
 import logging
+from collections import deque
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from starlette.types import ASGIApp, Receive, Scope, Send
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
 from apscheduler.schedulers.background import BackgroundScheduler
-from pathlib import Path
 from sqlalchemy import text
 
 from app.database import engine, Base, SessionLocal, ensure_sqlite_schema
 from app import models  # noqa: F401
 from app.auth import get_current_user
 from app.models import User, UserRole
+from app.rate_limiter import cleanup_rate_limits
+from app.services.storage_service import UPLOAD_DIR
 from app.services.price_ingestion import sync_prices, backfill_prices
 from app.routers import auth as auth_router
 from app.routers import lots as lots_router
@@ -39,22 +44,48 @@ ensure_sqlite_schema()
 # ── Security Middleware ──────────────────────────────────────────────
 
 
-class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
-    """Reject request bodies larger than a configured limit (default: 5 MB)."""
+class RequestSizeLimitMiddleware:
+    """Enforce the request limit before passing the body to an endpoint."""
 
-    def __init__(self, app, max_body_bytes: int = 5_242_880):
-        super().__init__(app)
+    def __init__(self, app: ASGIApp, max_body_bytes: int):
+        self.app = app
         self.max_body_bytes = max_body_bytes
 
-    async def dispatch(self, request: Request, call_next):
-        content_length = request.headers.get("content-length")
-        if content_length and int(content_length) > self.max_body_bytes:
-            return Response(
-                content='{"detail":"Request body too large"}',
-                status_code=413,
-                media_type="application/json",
-            )
-        return await call_next(request)
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        length = Request(scope).headers.get("content-length")
+        if length is not None:
+            if not length.isascii() or not length.isdecimal() or len(length) > 19:
+                await JSONResponse({"detail": "Invalid Content-Length"}, status_code=400)(scope, receive, send)
+                return
+            if int(length) > self.max_body_bytes:
+                await JSONResponse({"detail": "Request body too large"}, status_code=413)(scope, receive, send)
+                return
+            await self.app(scope, receive, send)
+            return
+
+        # A streaming request may arrive without a declared content length.
+        buffered = deque()
+        size = 0
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            size += len(message.get("body", b""))
+            if size > self.max_body_bytes:
+                await JSONResponse({"detail": "Request body too large"}, status_code=413)(scope, receive, send)
+                return
+            buffered.append(message)
+            if not message.get("more_body", False):
+                break
+
+        async def replay():
+            return buffered.popleft() if buffered else await receive()
+
+        await self.app(scope, replay, send)
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
@@ -73,18 +104,32 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 # ── App configuration ────────────────────────────────────────────────
 
+is_hosted = bool(os.getenv("RENDER")) or os.getenv("ENVIRONMENT", "").strip().lower() == "production"
 app = FastAPI(
     title="KrishiMarket API",
     description="Farmer-Buyer marketplace backend with price discovery and forecasting",
     version="1.0.0",
     # Hide docs in production for reduced attack surface
-    docs_url="/docs" if os.getenv("ENVIRONMENT", "development") != "production" else None,
-    redoc_url="/redoc" if os.getenv("ENVIRONMENT", "development") != "production" else None,
+    docs_url=None if is_hosted else "/docs",
+    redoc_url=None if is_hosted else "/redoc",
+    openapi_url=None if is_hosted else "/openapi.json",
 )
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_error(request: Request, exception: RequestValidationError):
+    # Validation messages should never echo passwords, OTPs or other submitted values.
+    errors = [
+        {key: value for key, value in error.items() if key in {"type", "loc", "msg"}}
+        for error in exception.errors()
+    ]
+    return JSONResponse({"detail": errors}, status_code=422)
+
 
 cors_origins_env = os.getenv("CORS_ORIGINS", "")
 if cors_origins_env:
     allow_origins = [origin.strip() for origin in cors_origins_env.split(",") if origin.strip()]
+elif is_hosted:
+    allow_origins = ["https://krishimarket-frontend.onrender.com"]
 else:
     allow_origins = [
         "http://localhost:3000",
@@ -109,7 +154,7 @@ app.add_middleware(
 
 # Apply security middleware (order matters: outermost runs first)
 app.add_middleware(SecurityHeadersMiddleware)
-app.add_middleware(RequestSizeLimitMiddleware, max_body_bytes=5_242_880)  # 5 MB for doc uploads
+app.add_middleware(RequestSizeLimitMiddleware, max_body_bytes=6 * 1024 * 1024)
 
 # ── Routers ──────────────────────────────────────────────────────────
 
@@ -130,19 +175,20 @@ app.include_router(tts_router.router)
 
 # ── Static file serving for uploads (local dev) ──────────────────────
 
-uploads_dir = Path("uploads")
-uploads_dir.mkdir(exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
+tts_upload_dir = UPLOAD_DIR / "tts"
+tts_upload_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads/tts", StaticFiles(directory=str(tts_upload_dir)), name="tts-uploads")
 
 # ── Background scheduler ────────────────────────────────────────────
 
 scheduler = BackgroundScheduler()
 scheduler.add_job(sync_prices, "interval", days=1, id="daily_price_sync")
+scheduler.add_job(cleanup_rate_limits, "interval", minutes=5, id="rate_limit_cleanup")
 
 
 @app.on_event("startup")
 def start_scheduler():
-    if os.getenv("ENVIRONMENT", "development").lower() != "production":
+    if not is_hosted:
         try:
             from app.demo_accounts import seed
 
@@ -170,7 +216,7 @@ def read_root():
     return {
         "status": "ok",
         "service": "KrishiMarket API",
-        "docs": "/docs",
+        "docs": app.docs_url,
     }
 
 @app.get("/health")
@@ -184,7 +230,7 @@ def health_check():
         return {"status": "ok", "database": "connected"}
     except Exception as exc:
         logger.error("Health check database probe failed: %s", exc)
-        return {"status": "degraded", "database": "unavailable"}
+        return JSONResponse({"status": "degraded", "database": "unavailable"}, status_code=503)
 
 
 # ── Admin endpoints ─────────────────────────────────────────────────

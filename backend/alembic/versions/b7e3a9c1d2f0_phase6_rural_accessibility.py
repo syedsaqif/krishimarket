@@ -9,6 +9,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 
 # revision identifiers, used by Alembic.
@@ -28,12 +29,19 @@ def upgrade() -> None:
     op.add_column('users', sa.Column('average_rating', sa.Float(), nullable=True))
     op.add_column('users', sa.Column('total_ratings', sa.Integer(), server_default=sa.text('0'), nullable=False))
 
+    # ADD COLUMN does not create a PostgreSQL enum automatically.
+    outcome = sa.Enum("favor_farmer", "favor_buyer", "mutual", "no_fault", name="disputeoutcome")
+    bind = op.get_bind()
+    if bind.dialect.name == "postgresql":
+        outcome = postgresql.ENUM(*outcome.enums, name=outcome.name, create_type=False)
+        outcome.create(bind, checkfirst=True)
+
     # ---- disputes: resolution audit trail ----
     with op.batch_alter_table('disputes', schema=None) as batch_op:
         batch_op.add_column(sa.Column('resolution_notes', sa.Text(), nullable=True))
         batch_op.add_column(sa.Column('resolved_by_id', sa.Integer(), nullable=True))
         batch_op.add_column(sa.Column('resolved_at', sa.DateTime(timezone=True), nullable=True))
-        batch_op.add_column(sa.Column('outcome', sa.Enum('favor_farmer', 'favor_buyer', 'mutual', 'no_fault', name='disputeoutcome'), nullable=True))
+        batch_op.add_column(sa.Column('outcome', outcome, nullable=True))
         batch_op.create_foreign_key(
             'fk_disputes_resolved_by_id_users',
             'users',

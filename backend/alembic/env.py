@@ -18,15 +18,12 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-import os
-from dotenv import load_dotenv
-from app.database import Base
+from app.database import Base, DATABASE_URL
 from app import models  # noqa: F401
 
-load_dotenv()
 config.set_main_option(
     "sqlalchemy.url",
-    os.getenv("DATABASE_URL") or "sqlite:///./krishimarket.db",
+    DATABASE_URL.replace("%", "%%"),
 )
 target_metadata = Base.metadata
 

@@ -164,8 +164,6 @@ def update_payment_status(
     current_status = transaction.payment_status
     requested_status = payload.payment_status
 
-    # The 'delivered' status no longer exists for payments; this check is unnecessary.
-    # If needed, you could compare against the current status directly.
     if requested_status == current_status:
         raise HTTPException(
             status_code=400,
@@ -183,24 +181,21 @@ def update_payment_status(
             ),
         )
 
-    transaction.payment_status = requested_status
+    changed = db.query(Transaction).filter(
+        Transaction.id == transaction.id, Transaction.payment_status == current_status,
+    ).update({Transaction.payment_status: requested_status}, synchronize_session=False)
+    if not changed:
+        raise HTTPException(status_code=409, detail="Payment status changed. Reload and try again.")
     db.commit()
     db.refresh(transaction)
 
     # Notify both parties about the status change
-    farmer = db.query(User).filter(User.id == lot.farmer_id).first()
-    buyer = db.query(User).filter(User.id == offer.buyer_id).first()
-
     notify_payment_update(
         db, lot.farmer_id, transaction.id, requested_status.value
     )
     notify_payment_update(
         db, offer.buyer_id, transaction.id, requested_status.value
     )
-
-    # No longer a 'delivered' payment status; skip rating prompts here.
-    # If you want to trigger rating after payment, handle it in a separate endpoint.
-
 
     return _enrich_transaction(transaction, db)
 

@@ -1,6 +1,7 @@
 import os
-from datetime import datetime, timedelta
-from jose import jwt, JWTError
+from datetime import datetime, timedelta, timezone
+import jwt
+from jwt import InvalidTokenError
 from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -12,11 +13,12 @@ from app.models import User
 
 load_dotenv()
 
-_environment = os.getenv("ENVIRONMENT", "development").lower()
+_environment = os.getenv("ENVIRONMENT", "development").strip().lower()
 SECRET_KEY = os.getenv("SECRET_KEY")
-if not SECRET_KEY:
-    if _environment == "production":
-        raise RuntimeError("SECRET_KEY must be configured in production")
+if os.getenv("RENDER") or _environment == "production":
+    if not SECRET_KEY or SECRET_KEY == "dev-secret-key-change-me":
+        raise RuntimeError("A private SECRET_KEY must be configured for hosted deployments")
+elif not SECRET_KEY:
     SECRET_KEY = "dev-secret-key-change-me"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 12  # 12 hours
@@ -31,12 +33,14 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    if len(plain_password.encode("utf-8")) > 72:
+        return False
     return pwd_context.verify(plain_password, hashed_password)
 
 
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     expire = now + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({
         "exp": expire,
@@ -53,8 +57,11 @@ def decode_access_token(token: str) -> dict:
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except JWTError:
+        payload = jwt.decode(
+            token, SECRET_KEY, algorithms=[ALGORITHM],
+            options={"require": ["exp", "iat", "sub"]},
+        )
+    except InvalidTokenError:
         raise credentials_exception
 
     # Validate token type to prevent token confusion attacks
@@ -67,7 +74,7 @@ def decode_access_token(token: str) -> dict:
 def create_refresh_token(data: dict) -> str:
     """Create a long-lived refresh token (30 days) for session persistence."""
     to_encode = data.copy()
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     expire = now + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
     to_encode.update({
         "exp": expire,
@@ -85,8 +92,11 @@ def decode_refresh_token(token: str) -> dict:
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except JWTError:
+        payload = jwt.decode(
+            token, SECRET_KEY, algorithms=[ALGORITHM],
+            options={"require": ["exp", "iat", "sub"]},
+        )
+    except InvalidTokenError:
         raise credentials_exception
 
     if payload.get("type") != "refresh":

@@ -168,11 +168,17 @@ def resolve_dispute(
         raise HTTPException(status_code=400, detail="Dispute is already resolved")
 
     # Set resolution details with full audit trail
-    dispute.status = DisputeStatus.resolved
-    dispute.resolution_notes = payload.resolution_notes
-    dispute.outcome = payload.outcome
-    dispute.resolved_by_id = current_user.id
-    dispute.resolved_at = datetime.now(timezone.utc)
+    resolved = db.query(Dispute).filter(
+        Dispute.id == dispute.id, Dispute.status == DisputeStatus.open,
+    ).update({
+        Dispute.status: DisputeStatus.resolved,
+        Dispute.resolution_notes: payload.resolution_notes,
+        Dispute.outcome: payload.outcome,
+        Dispute.resolved_by_id: current_user.id,
+        Dispute.resolved_at: datetime.now(timezone.utc),
+    }, synchronize_session=False)
+    if not resolved:
+        raise HTTPException(status_code=409, detail="Dispute was already resolved")
     db.commit()
     db.refresh(dispute)
 

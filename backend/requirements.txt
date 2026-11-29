@@ -3,7 +3,7 @@ uvicorn
 sqlalchemy
 psycopg2-binary
 psycopg[binary]
-python-jose[cryptography]
+PyJWT>=2.13,<3
 passlib[bcrypt]
 bcrypt==4.0.1
 python-dotenv

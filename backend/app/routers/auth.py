@@ -1,6 +1,6 @@
-import os
 import re
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, EmailStr, Field, ValidationError, field_validator
 from typing import Optional
@@ -12,7 +12,7 @@ from app.auth import (
     decode_refresh_token, get_current_user,
 )
 from app.services.otp_service import (
-    create_otp_record, invalidate_otp, verify_and_consume_otp, send_otp_sms,
+    create_otp_record, invalidate_otp, verify_and_consume_otp, send_otp_sms, local_otp_enabled,
 )
 from app.sanitize import sanitize_string
 from app.rate_limiter import create_rate_limiter
@@ -35,6 +35,8 @@ def _normalise_phone(value: str) -> str:
 
 
 def _validate_password_strength(value: str) -> str:
+    if len(value.encode("utf-8")) > 72:
+        raise ValueError("Password must fit within 72 UTF-8 bytes")
     if len(value) < 8:
         raise ValueError("Password must be at least 8 characters")
     if not re.search(r"[A-Za-z]", value):
@@ -200,7 +202,13 @@ def _create_user_from_signup(payload: SignupDetails, db: Session) -> User:
         phone_verified=True,
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if db.query(User).filter((User.email == payload.email) | (User.phone == payload.phone)).first():
+            raise HTTPException(status_code=409, detail="Email or phone number already registered") from exc
+        raise
     db.refresh(user)
     return user
 
@@ -211,12 +219,9 @@ def _dev_otp_response(otp_plain: str) -> dict[str, str | int]:
         "message": "OTP sent successfully",
         "expires_in_seconds": 300,
     }
-    if os.getenv("ENVIRONMENT", "development").lower() in {"development", "dev", "local"}:
-        from app.services.otp_service import SMS_API_KEY
-
-        if not SMS_API_KEY:
-            response["dev_otp"] = otp_plain
-            response["message"] = f"OTP sent (dev mode). Code: {otp_plain}"
+    if local_otp_enabled():
+        response["dev_otp"] = otp_plain
+        response["message"] = "OTP generated for local development"
     return response
 
 
@@ -300,6 +305,8 @@ def verify_otp(
     _rl=Depends(create_rate_limiter(max_calls=5, window_seconds=60)),
 ):
     """Verify an OTP and issue a JWT."""
+    if payload.purpose not in (OtpPurpose.signup, OtpPurpose.login):
+        raise HTTPException(status_code=400, detail="Use the password recovery endpoint for reset OTPs")
     signup: SignupDetails | None = None
     if payload.purpose == OtpPurpose.signup:
         try:
@@ -313,7 +320,7 @@ def verify_otp(
                 }
             )
         except ValidationError as e:
-            raise HTTPException(status_code=422, detail=e.errors())
+            raise HTTPException(status_code=422, detail=e.errors(include_context=False, include_input=False))
 
     try:
         verify_and_consume_otp(db, payload.phone, payload.otp, payload.purpose)
@@ -393,10 +400,12 @@ def refresh_token(
     """Exchange a valid refresh token for a new access + refresh token pair."""
     token_data = decode_refresh_token(payload.refresh_token)
     user_id = token_data.get("sub")
-    if not user_id:
+    try:
+        user_id = int(user_id)
+    except (ValueError, TypeError):
         raise HTTPException(status_code=401, detail="Invalid refresh token")
 
-    user = db.query(User).filter(User.id == int(user_id)).first()
+    user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
 

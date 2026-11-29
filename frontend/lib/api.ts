@@ -112,10 +112,7 @@ function extractErrorMessage(status: number, data: ApiErrorData): string {
   }
 }
 
-export async function apiFetch<T = unknown>(
-  path: string,
-  options: FetchOptions = {}
-): Promise<T> {
+async function fetchApiResponse(path: string, options: FetchOptions): Promise<Response> {
   const { params, headers: customHeaders, ...rest } = options;
 
   const url = buildUrlWithParams(resolveApiUrl(path), params);
@@ -133,11 +130,14 @@ export async function apiFetch<T = unknown>(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const response = await fetch(url, {
+  return fetch(url, {
     ...rest,
     headers,
   });
+}
 
+export async function apiFetch<T = unknown>(path: string, options: FetchOptions = {}): Promise<T> {
+  const response = await fetchApiResponse(path, options);
   let data: ApiErrorData | T;
   const text = await response.text();
   try {
@@ -155,4 +155,13 @@ export async function apiFetch<T = unknown>(
   }
 
   return data as T;
+}
+
+export async function apiFetchBlob(path: string): Promise<Blob> {
+  const response = await fetchApiResponse(path, { cache: "no-store" });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new ApiError(extractErrorMessage(response.status, data), response.status, data);
+  }
+  return response.blob();
 }

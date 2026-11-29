@@ -54,46 +54,24 @@ class _SlidingWindowLimiter:
                 del self._requests[k]
 
 
-# Singleton limiter instance
 _limiter = _SlidingWindowLimiter()
+
+
+def cleanup_rate_limits() -> None:
+    _limiter.cleanup()
 
 
 def create_rate_limiter(
     max_calls: int = 10,
     window_seconds: int = 60,
-    key_func: str = "ip+path",
 ):
-    """
-    Create a FastAPI dependency that rate-limits requests.
-
-    Args:
-        max_calls: Maximum number of requests allowed in the window.
-        window_seconds: Time window in seconds.
-        key_func: How to identify the client.
-            - "ip": Use client IP across all protected routes
-            - "user": Use authenticated user ID from JWT (for protected endpoints)
-            - "ip+path": Use IP + request path (per-route limiting; default)
-
-    Raises:
-        HTTPException 429 if rate limit is exceeded.
-    """
+    """Create a per-client, per-route FastAPI rate limit."""
 
     async def _rate_limit_dependency(request: Request) -> None:
-        # Determine the rate-limit key
-        if key_func == "user":
-            # Try to extract user ID from Authorization header
-            auth_header = request.headers.get("authorization", "")
-            if auth_header.startswith("Bearer "):
-                token_snippet = auth_header[7:20]  # first 13 chars of token
-            else:
-                token_snippet = "anon"
-            key = f"user:{token_snippet}"
-        elif key_func == "ip+path":
-            client_ip = request.client.host if request.client else "unknown"
-            key = f"{client_ip}:{request.url.path}"
-        else:
-            client_ip = request.client.host if request.client else "unknown"
-            key = f"ip:{client_ip}"
+        client_ip = request.client.host if request.client else "unknown"
+        route = request.scope.get("route")
+        route_path = getattr(route, "path", request.url.path)
+        key = f"{client_ip}:{request.method}:{route_path}"
 
         if not _limiter.is_allowed(key, max_calls, window_seconds):
             raise HTTPException(

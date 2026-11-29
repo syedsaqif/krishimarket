@@ -8,11 +8,10 @@ of save_file / get_file_url without touching any caller.
 
 import os
 import uuid
-import mimetypes
 from pathlib import Path
 from typing import BinaryIO
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 # ── Configuration ────────────────────────────────────────────────────
 
@@ -65,7 +64,7 @@ def save_file(
                       storage fails.
     """
     # Read the full content to check size
-    raw = file_content.read()
+    raw = file_content.read(MAX_FILE_SIZE_BYTES + 1)
     if len(raw) > MAX_FILE_SIZE_BYTES:
         raise StorageError(
             f"File too large ({len(raw)} bytes). "
@@ -74,7 +73,7 @@ def save_file(
 
     # Determine MIME type from actual content (magic bytes), not from the
     # client-supplied Content-Type header.
-    guessed_type = _guess_mime_type(filename, raw)
+    guessed_type = _guess_mime_type(raw)
     if guessed_type not in ALLOWED_MIME_TYPES:
         raise StorageError(
             f"File type '{guessed_type}' is not allowed. "
@@ -94,12 +93,18 @@ def save_file(
     target_path = target_dir / unique_name
 
     # Compress images before saving
-    if is_image:
-        _compress_and_save_image(raw, target_path)
-    else:
-        target_path.write_bytes(raw)
+    try:
+        if is_image:
+            _compress_and_save_image(raw, target_path)
+        else:
+            target_path.write_bytes(raw)
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError) as exc:
+        target_path.unlink(missing_ok=True)
+        raise StorageError("The file is invalid or could not be stored") from exc
 
     relative_path = f"{category}/{unique_name}"
+    if category == "verification":
+        return f"/uploads/{relative_path}"
     return get_file_url(relative_path)
 
 
@@ -131,8 +136,8 @@ def file_exists(relative_path: str) -> bool:
 
 # ── Internals ────────────────────────────────────────────────────────
 
-def _guess_mime_type(filename: str, content: bytes) -> str:
-    """Guess MIME type from filename extension and content magic bytes."""
+def _guess_mime_type(content: bytes) -> str:
+    """Identify supported formats from their content signatures."""
     # Check magic bytes first (more reliable than extension)
     if content[:8] == b"\x89PNG\r\n\x1a\n":
         return "image/png"
@@ -142,9 +147,7 @@ def _guess_mime_type(filename: str, content: bytes) -> str:
         return "image/webp"
     if content[:5] == b"%PDF-":
         return "application/pdf"
-    # Fall back to extension
-    mime, _ = mimetypes.guess_type(filename)
-    return mime or "application/octet-stream"
+    return "application/octet-stream"
 
 
 def _extension_for_mime(mime_type: str) -> str:
