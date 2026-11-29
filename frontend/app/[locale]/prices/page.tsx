@@ -550,11 +550,10 @@ export default function PriceDiscoveryPage() {
       <div className="route-mast space-y-1">
         <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
           <BarChart3 className="h-6 w-6 text-primary" />
-          Price Discovery
+          Mandi prices
         </h1>
         <p className="text-sm text-muted-foreground">
-          Real-time mandi prices and AI-powered forecasts to help you decide
-          when to sell.
+          Compare reported prices with the 7-day and 14-day forecasts.
         </p>
       </div>
 
@@ -671,17 +670,10 @@ export default function PriceDiscoveryPage() {
             <Card
               className={cn(
                 "overflow-hidden ring-1 transition-shadow",
-                recStyles.ring,
-                recStyles.glow
+                "border-border"
               )}
             >
               <div className="relative">
-                <div
-                  className={cn(
-                    "absolute inset-0 bg-gradient-to-r",
-                    recStyles.gradient
-                  )}
-                />
                 <CardContent className="relative p-6 md:p-8">
                   <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
                     {/* Left — badge + current price + reason */}
@@ -856,7 +848,7 @@ export default function PriceDiscoveryPage() {
                           angle: -90,
                           position: "insideLeft",
                           offset: -4,
-                          className: "fill-muted-foreground text-[10px]",
+                          className: "fill-muted-foreground text-[11px]",
                         }}
                       />
                       <Tooltip
@@ -924,12 +916,12 @@ export default function PriceDiscoveryPage() {
               <BarChart3 className="h-8 w-8" />
             </div>
             <h3 className="text-lg font-semibold tracking-tight">
-              Discover Market Prices
+              Choose a market
             </h3>
             <p className="mt-2 max-w-sm text-sm text-muted-foreground leading-relaxed">
               Select a commodity, state, and district above, then click{" "}
               <strong>Search</strong> to view recent mandi prices and get an
-              AI-powered recommendation.
+              price forecast.
             </p>
             <div className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
               <span className="rounded bg-muted px-2 py-1">Commodity</span>

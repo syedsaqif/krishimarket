@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Sprout } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import { Link } from "@/i18n/navigation";
 
 export async function Footer() {
@@ -10,7 +10,7 @@ export async function Footer() {
       <div className="w-full max-w-7xl mx-auto flex flex-col items-center gap-3 px-4 py-6 sm:flex-row sm:justify-between sm:px-6">
         {/* Brand */}
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Sprout className="h-3.5 w-3.5 text-primary/70" />
+          <BrandMark size={20} />
           <span>{t("rights", { year: new Date().getFullYear() })}</span>
         </div>
 

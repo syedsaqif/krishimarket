@@ -348,7 +348,7 @@ export default function BrowseLotsPage() {
                 href={`/lots/${lot.id}`}
                 className="group block min-w-0"
               >
-                <Card className="h-full overflow-hidden transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/30">
+                <Card className="h-full overflow-hidden transition-colors hover:border-primary/50">
                   <LotCover lot={lot} />
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-3 min-w-0">

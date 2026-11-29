@@ -90,7 +90,7 @@ export function DeliveryStatusTracker({
 
               {/* Node circle */}
               <div
-                className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 text-[10px] font-bold transition-all duration-300 ${
+                className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 text-[11px] font-bold transition-all duration-300 ${
                   isCompleted || (isDisputed && idx < branchIdx)
                     ? "border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500"
                     : isCurrent
@@ -113,7 +113,7 @@ export function DeliveryStatusTracker({
 
               {/* Label */}
               <span
-                className={`mt-1.5 text-center text-[10px] font-medium leading-tight sm:text-xs ${
+                className={`mt-1.5 text-center text-[11px] font-medium leading-tight sm:text-xs ${
                   isCompleted || isCurrent || (isDisputed && idx <= branchIdx)
                     ? "font-semibold text-foreground"
                     : "text-muted-foreground"
@@ -126,7 +126,7 @@ export function DeliveryStatusTracker({
               {step.key === "dispatched" &&
                 deliveryMethod &&
                 deliveryMethod !== "pending" && (
-                  <span className="mt-1 inline-block max-w-[5.5rem] truncate rounded bg-emerald-50 px-1.5 py-0.5 text-center text-[9px] font-semibold text-emerald-800 border border-emerald-200 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300 sm:max-w-[7.5rem]">
+                  <span className="mt-1 inline-block max-w-[5.5rem] truncate rounded bg-emerald-50 px-1.5 py-0.5 text-center text-[11px] font-semibold text-emerald-800 border border-emerald-200 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300 sm:max-w-[7.5rem]">
                     {deliveryMethod.replace(/_/g, " ")}
                   </span>
                 )}
@@ -149,7 +149,7 @@ export function DeliveryStatusTracker({
                   </svg>
                   <div className="flex items-center gap-1 rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-destructive dark:bg-destructive/20">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />
-                    <span className="text-[9px] font-bold sm:text-[10px]">
+                    <span className="text-[11px] font-bold sm:text-[11px]">
                       Disputed
                     </span>
                   </div>

@@ -112,7 +112,7 @@ export function HubCheckinEvidence({
               </h4>
               <Badge
                 variant="outline"
-                className="border-emerald-600/40 bg-emerald-50 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                className="border-emerald-600/40 bg-emerald-50 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
               >
                 Physical Inspection
               </Badge>
@@ -174,7 +174,7 @@ export function HubCheckinEvidence({
                 <Camera className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                 Intake Photo
               </span>
-              <span className="text-[10px] text-muted-foreground">Drop-off proof</span>
+              <span className="text-[11px] text-muted-foreground">Drop-off proof</span>
             </div>
 
             <div className="mt-2 relative">
@@ -210,7 +210,7 @@ export function HubCheckinEvidence({
                   <span className="mt-1 text-xs font-semibold text-foreground">
                     Physical Inspection On File
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     Recorded at Hub intake
                   </span>
                 </div>
@@ -245,11 +245,11 @@ export function HubCheckinEvidence({
                 Scale Weight
               </span>
               {isWeightMismatch ? (
-                <span className="rounded bg-amber-200 px-1.5 py-0.2 text-[10px] font-bold text-amber-900 dark:bg-amber-900 dark:text-amber-200">
+                <span className="rounded bg-amber-200 px-1.5 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-900 dark:text-amber-200">
                   Mismatch
                 </span>
               ) : (
-                <span className="text-[10px] text-emerald-700 dark:text-emerald-400">
+                <span className="text-[11px] text-emerald-700 dark:text-emerald-400">
                   Verified
                 </span>
               )}
@@ -308,11 +308,11 @@ export function HubCheckinEvidence({
                 Quality Grade
               </span>
               {isGradeMismatch ? (
-                <span className="rounded bg-amber-200 px-1.5 py-0.2 text-[10px] font-bold text-amber-900 dark:bg-amber-900 dark:text-amber-200">
+                <span className="rounded bg-amber-200 px-1.5 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-900 dark:text-amber-200">
                   Mismatch
                 </span>
               ) : (
-                <span className="text-[10px] text-emerald-700 dark:text-emerald-400">
+                <span className="text-[11px] text-emerald-700 dark:text-emerald-400">
                   Verified
                 </span>
               )}

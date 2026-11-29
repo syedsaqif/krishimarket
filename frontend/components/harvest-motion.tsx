@@ -17,35 +17,7 @@ export function HarvestMotion({ children }: { children: ReactNode }) {
     }, { threshold: 0.12 });
     container.querySelectorAll("[data-reveal]").forEach(panel => observer.observe(panel));
 
-    const scene = container.querySelector<HTMLElement>(".field-scene");
-    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-    let frame = 0;
-    function paint() {
-      frame = 0;
-      scene?.style.setProperty("--drift", Math.min(125, Math.max(0, window.scrollY * 0.24)) + "px");
-    }
-    function scroll() {
-      if (!frame) frame = requestAnimationFrame(paint);
-    }
-    function configure() {
-      window.removeEventListener("scroll", scroll);
-      cancelAnimationFrame(frame);
-      frame = 0;
-      if (motion.matches) {
-        paint();
-        window.addEventListener("scroll", scroll, { passive: true });
-      } else {
-        scene?.style.removeProperty("--drift");
-      }
-    }
-    configure();
-    motion.addEventListener("change", configure);
-    return () => {
-      observer.disconnect();
-      motion.removeEventListener("change", configure);
-      window.removeEventListener("scroll", scroll);
-      cancelAnimationFrame(frame);
-    };
+    return () => observer.disconnect();
   }, []);
 
   return <div ref={root}>{children}</div>;

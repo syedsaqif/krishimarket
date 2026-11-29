@@ -239,7 +239,7 @@ export default function LotDetailPage() {
                 <CardContent className="space-y-6">
                   <div className="grid gap-px rounded-lg border border-border/60 bg-border/60 sm:grid-cols-3 overflow-hidden">
                     <div className="space-y-1 bg-card px-5 py-4">
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                      <div className="text-xs font-medium text-muted-foreground">
                         {t("askingPrice")}
                       </div>
                       <div className="text-2xl font-bold text-primary">
@@ -250,7 +250,7 @@ export default function LotDetailPage() {
                       </div>
                     </div>
                     <div className="space-y-1 bg-card px-5 py-4">
-                      <div className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground">
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                         <Scale className="h-3 w-3" />
                         {t("availableQty")}
                       </div>
@@ -262,7 +262,7 @@ export default function LotDetailPage() {
                       </div>
                     </div>
                     <div className="space-y-1 bg-card px-5 py-4">
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                      <div className="text-xs font-medium text-muted-foreground">
                         {t("totalValue")}
                       </div>
                       <div className="text-2xl font-bold">
@@ -278,7 +278,7 @@ export default function LotDetailPage() {
                       <div className="flex items-start gap-3 rounded-md border p-4">
                         <MapPin className="mt-0.5 h-5 w-5 text-muted-foreground" />
                         <div>
-                          <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                          <div className="text-xs font-medium text-muted-foreground">
                             {t("location")}
                           </div>
                           <div className="mt-1 font-medium">
@@ -440,7 +440,7 @@ export default function LotDetailPage() {
                           {/* ── Delivery District & Fulfillment Recommendation ── */}
                           <div className="space-y-3 rounded-lg border border-border/60 bg-secondary/30 p-3.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <Label htmlFor="delivery-district" className="font-semibold text-xs uppercase tracking-wider text-foreground">
+                              <Label htmlFor="delivery-district" className="font-semibold text-xs font-mediumr text-foreground">
                                 Delivery District & Fulfillment Options
                               </Label>
                               <label className="flex items-center gap-1.5 cursor-pointer text-xs text-muted-foreground hover:text-foreground">

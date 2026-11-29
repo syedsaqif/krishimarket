@@ -1,13 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#059669"/>
-  <g fill="white" transform="translate(16,16)">
-    <!-- stem -->
-    <rect x="-1" y="-2" width="2" height="10" rx="1"/>
-    <!-- left leaf -->
-    <ellipse cx="-5" cy="-6" rx="4.5" ry="2.5" transform="rotate(-35,-5,-6)"/>
-    <!-- right leaf -->
-    <ellipse cx="5" cy="-6" rx="4.5" ry="2.5" transform="rotate(35,5,-6)"/>
-    <!-- center leaf -->
-    <ellipse cx="0" cy="-10" rx="2.5" ry="4" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <rect width="40" height="40" rx="10" fill="#233d31"/>
+  <path d="M8 28c6 0 8.5-2.5 13-7.5 2.5-2.8 5.5-4 11-4M9 33c7 0 10.5-2.6 15-7.5 2.2-2.3 4.5-3.2 8-3.2M21 33c4.3-3.1 6.9-5 11-5" fill="none" stroke="#f1e5cb" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="15" r="4" fill="#e2ae62"/>
 </svg>

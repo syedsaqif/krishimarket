@@ -1,133 +1,133 @@
-/* Shared palette and motion for the field, market, and people scenes. */
-:root { --primary: 151 32% 19%; --primary-foreground: 45 50% 96%; --ring: 151 38% 31%; --chart-1: 151 45% 32%; }
-.dark { --primary: 91 36% 72%; --primary-foreground: 151 32% 11%; --ring: 91 36% 72%; --chart-1: 91 36% 72%; }
+:root { --primary: 150 30% 20%; --primary-foreground: 42 35% 97%; --background: 42 24% 96%; --card: 42 30% 99%; --ring: 150 32% 34%; --chart-1: 150 34% 34%; }
+.dark { --primary: 90 24% 74%; --primary-foreground: 144 20% 10%; --background: 135 5% 10%; --card: 135 5% 14%; --ring: 90 25% 74%; --chart-1: 90 28% 67%; }
 .story-home { flex: 1; }
-.field-scene {
-  position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center;
-  min-height: min(850px, calc(100svh - 3.5rem)); color: #fff7e5; background: #1b3024;
+.field-opening {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 56px);
+  padding-bottom: clamp(40px, 8svh, 88px);
+  overflow: hidden;
 }
-.field-landscape, .field-foreground, .field-scene::after { position: absolute; inset: 0; pointer-events: none; }
 .field-landscape {
-  z-index: -3; inset: -7% 0 0; background: url("/terraces.webp") 60% 48% / cover;
-  transform: translateY(var(--drift,0px)) scale(1.04);
-}
-.field-scene::after {
-  content: ""; z-index: -2; background: linear-gradient(90deg, #102018ed, #14201ac4 28%, #19251826 72%), linear-gradient(0deg,#1722189e,transparent 54%);
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(90deg, #111c15ef, #111c15ae 36%, #111c1526 76%),
+    #22362a url("/terraces.webp") 57% center / cover no-repeat;
+  mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
 }
 .field-foreground {
-  z-index: -1; inset: auto -3% -9% auto; width: min(43vw,690px); height: 69%;
-  background: url("/wheat-foreground.webp") right bottom / contain no-repeat;
-  transform: translateY(calc(var(--drift,0px) * -.48)); transform-origin: bottom right;
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  right: 0;
+  top: clamp(52px, 10svh, 116px);
+  width: min(42%, 640px);
+  height: clamp(260px, 62svh, 650px);
+  background: url("/wheat-foreground.webp") right top / contain no-repeat;
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
 }
-.field-copy { width: min(100%,88rem); margin: auto; padding: clamp(3rem,6vw,7rem) clamp(1.3rem,7vw,7rem); }
-.field-copy > p:first-child { color: #ffe9b6; text-transform: uppercase; letter-spacing: .16em; font-size: .71rem; }
-.harvest-title { color: inherit; font: 400 clamp(3.9rem,8.6vw,9rem)/.98 Georgia, var(--font-noto-devanagari),serif; letter-spacing: -.065em; }
-.harvest-title span,.harvest-title em { display: block; }
-.harvest-title em,.dark .harvest-title em { color: #f9d995; }
-.field-copy > p:not(:first-child) { color: #fff5df; max-width: 35rem; }
-.field-copy > div:last-child { color: #f6edd4; width: fit-content; border-color: #fff4; }
-.field-copy > div:last-child svg { color: #e6c879; }
-.field-copy a { border-radius: 2rem; padding: 0 1.5rem; }
-.field-copy a:first-child { color: #1b3023; background: #ffe2a3; }
-.field-copy a:nth-child(2) { color: #fff6df; background: #15261b88; border-color: #fff7; }
-.field-copy a:hover { box-shadow: 0 0 0 2px #ffdf9d; }
-.field-scroll { position: absolute; bottom: 1.6rem; right: 4%; display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid #fff8; border-radius: 50%; background: #18291faa; }
-.market-scene { display: grid; grid-template-columns: .9fr 1.1fr; background: #203e30; padding: clamp(1.3rem,5vw,5rem); align-items: stretch; scroll-margin-top: 4rem; }
-.market-photo { background: url("/spices.webp") 48% center / cover; }
-.market-board { height: 100%; padding: clamp(1.3rem,3vw,3.3rem); }
-.people-panel { overflow: hidden; position: relative; border-radius: 1rem; }
-.people-panel::before { content: ""; display: block; height: clamp(12rem,18vw,20rem); margin: -2.25rem -2.25rem 2rem; background: var(--portrait) center / cover; }
-.people-grower { --portrait: url("/grower.webp"); }
-.people-buyer { --portrait: url("/buyer.webp"); }
-.access-stage { flex: 1; display: grid; grid-template-columns: 1.05fr 1fr; min-height: calc(100svh - 4rem); }
-.access-portrait { position: relative; isolation: isolate; overflow: hidden; background: #253a2d; min-height: 100%; display: flex; align-items: end; }
-.access-portrait::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg,#182b20df,transparent 70%),url("/grower.webp") 84% center / cover; }
-.access-caption { color: #fff5db; font: 400 clamp(3rem,5.5vw,6rem)/1.06 Georgia,var(--font-noto-devanagari),serif; letter-spacing: -.055em; padding: 8%; }
-.access-caption em { display: block; color: #f5d794; }
-.access-form { display: grid; align-content: center; padding: clamp(1.5rem,5vw,5rem); }
-.access-form > div { min-height: auto; padding: 0; }
-.access-form [data-slot="card"] { overflow: visible; width: 100%; max-width: 31rem; background: transparent; border: 0; box-shadow: none; }
-.access-form [data-slot="card-header"] { text-align: start; padding: 0 0 1.2rem; }
-.access-form [data-slot="card-title"] { font: 400 clamp(2.3rem,4vw,4.5rem)/1.07 Georgia,var(--font-noto-devanagari),serif; letter-spacing: -.055em; }
-.access-form [data-slot="card-content"] { padding: 0; }
-.access-form [data-slot="card-footer"] { margin-top: 1.25rem; padding: 1rem 0 0; background: transparent; }
-.access-form input:not([type="checkbox"]), .access-form button[type="submit"] { min-height: 2.9rem; }
-.work-stage { --portrait: url("/buyer.webp"); flex: 1; margin: 0 auto; width: 100%; max-width: 85rem; padding: clamp(1.2rem,3vw,3rem); }
-.scene-mandi { --portrait: url("/spices.webp"); }
-.scene-grower { --portrait: url("/grower.webp"); }
-.route-mast { position: relative; isolation: isolate; overflow: hidden; color: #fff6df; padding: clamp(1.6rem,4vw,4rem); background: #19372a; border-radius: .35rem 2.3rem .35rem .35rem; }
-.route-mast::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#19372afc 12%,#19372af0 48%,#19372a58),var(--portrait) center 45% / cover; }
-.route-mast h1 { font: 400 clamp(2rem,4.3vw,4.5rem)/1.1 Georgia,var(--font-noto-devanagari),serif; letter-spacing: -.045em; }
-.route-mast p,.route-mast > a,.route-mast svg:not(button svg) { color: #f6e8c5; }
-.work-stage [data-slot="card"] { box-shadow: 0 6px 22px #26231c09; }
-.lot-cover { position: relative; display: grid; place-items: center; height: clamp(8rem,12vw,13rem); overflow:hidden; background: repeating-radial-gradient(ellipse at 110% 160%,transparent 0 16px,#dfd3a82e 17px 18px),#364a36; color: #e8d6a6; }
-.lot-cover svg { width: 4rem; height: 4rem; }
-.lot-cover img { object-fit: cover; }
-[data-slot="card"]:has(> .lot-cover),[data-slot="card"]:has(> div > .lot-cover) { padding-top: 0; }
-.forecast-quote { font-variant-numeric: tabular-nums; color: hsl(var(--primary)); }
-@keyframes camera-in { from { scale: 1.13; } to { scale: 1; } }
-@keyframes wheat-arrives { from { translate: 15% 8%; rotate: 7deg; } to { translate: 0; rotate: 0deg; } }
-@keyframes wheat-breeze { 50% { rotate: -2deg; } }
-@keyframes title-rise { from { opacity: .12; clip-path: inset(0 0 90%); transform: translateY(.45em); } to { opacity: 1; clip-path: inset(-12%); transform: none; } }
-@keyframes scene-open { from { clip-path: inset(0 26% 0 26%); } to { clip-path: inset(0); } }
-@keyframes work-arrives { from { opacity: .35; transform: translateY(17px); } to { opacity: 1; transform: none; } }
-@keyframes scroll-cue { 50% { transform: translateY(4px); } }
-@media (prefers-reduced-motion: no-preference) {
-  .field-landscape,.access-portrait::before { animation: camera-in 1.9s cubic-bezier(.16,.78,.27,1) both; }
-  .field-foreground { animation: wheat-arrives 1.5s ease-out both,wheat-breeze 4s 1.5s ease-in-out infinite; }
-  .harvest-title > *, .access-caption > *, .route-mast h1 { display:block; animation: title-rise .9s cubic-bezier(.18,.78,.17,1) both; }
-  .harvest-title em,.access-caption em { animation-delay:.16s; }
-  .field-scroll svg { animation: scroll-cue 1.6s ease-in-out 3; }
-  .market-photo.harvest-visible,.people-panel.harvest-visible::before { animation: scene-open 1.1s cubic-bezier(.18,.8,.23,1) both; }
-  .harvest-visible,.access-form [data-slot="card"],.work-stage [data-slot="card"],.access-form input[autocomplete="one-time-code"] { animation: work-arrives .55s ease-out both; }
-  .work-stage .grid > :nth-child(2) [data-slot="card"],.work-stage .grid > [data-slot="card"]:nth-child(2) { animation-delay:.08s; }
-  .work-stage .grid > :nth-child(3) [data-slot="card"],.work-stage .grid > [data-slot="card"]:nth-child(3) { animation-delay:.15s; }
-  .work-stage button,.work-stage .lot-cover svg { transition: transform .25s,background-color .25s,color .25s; }
-  a:hover .lot-cover svg { transform: rotate(-8deg) scale(1.15); }
-}
-@media (max-width: 740px) {
-  .field-scene { min-height: min(780px,calc(100svh - 3.5rem)); }
-  .field-copy { padding-block: 3.5rem 5rem; }
-  .field-copy > div:last-child { margin-top:1.5rem; }
-  .field-foreground { width: 36vw; height: 33%; bottom: -3%; }
-  .field-landscape { background-position: 64% center; }
-  .field-scene::after { background: linear-gradient(90deg,#14241bdc,#19251b5e),linear-gradient(0deg,#1120188c,transparent); }
-  .harvest-title { font-size: clamp(3.2rem,13vw,5.2rem); }
-  .market-scene,.access-stage { grid-template-columns: 1fr; }
-  .market-photo { min-height: 9rem; }
-  .access-stage { align-content: start; }
-  .access-portrait { height: 9rem; }
-  .access-caption { padding: 1rem 1.4rem; font-size: 2rem; }
-  .access-form { padding: 1.5rem; }
-}
-:lang(hi) :is(.harvest-title,.access-caption,.route-mast h1),:lang(mr) :is(.harvest-title,.access-caption,.route-mast h1) { line-height: 1.24; letter-spacing: normal; }
-@media (prefers-reduced-motion: reduce) {
-  :is(.story-home,.access-stage,.work-stage) *, :is(.story-home,.access-stage,.work-stage) *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
-
-.error-scene { background: linear-gradient(#19372ade,#19372ae8),url("/terraces.webp") center/cover; color: #fff6df; }
-.error-scene p,.error-scene > button { color: #eadbb8; }
-.work-stage button[data-read] { border-inline-start-width: 4px; transition: border-color .35s,background-color .35s; }
-.work-stage button[data-read="false"] { border-inline-start-color: hsl(var(--accent)); }
-@media (prefers-reduced-motion: no-preference) {
-  .error-scene h1,.work-stage [data-current-step="true"] > div,.work-stage details[open] > :not(summary) { animation: work-arrives .45s ease-out both; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .evidence-view { animation: scene-open .35s ease-out both; }
-}
-
-.forecast-start {
+.field-scene {
   display: grid;
-  grid-template-columns: minmax(12rem,.8fr) minmax(0,1.2fr);
-  padding: 0;
-  gap: 0;
+  flex: 1 0 auto;
+  align-items: center;
+  min-height: clamp(392px, 60svh, 680px);
+  color: #fff9e9;
 }
-.forecast-start::before {
-  content: "";
-  background: url("/terraces.webp") 56% center / cover;
+.field-copy,.market-ledger { width:min(calc(100% - 64px),1200px); margin-inline:auto; }
+.field-copy { padding-block:64px 80px; }
+.harvest-title,.market-ledger h2,.route-mast h1,.access-form [data-slot="card-title"] { font-family: Georgia,var(--font-noto-devanagari),serif; font-weight:400; }
+.harvest-title { font-size:clamp(54px,6vw,88px); letter-spacing:-.045em; line-height:1; }
+.harvest-title span { display:block; }
+.field-copy > p { color:#f5efdf; max-width:46ch; font-size:18px; line-height:1.55; margin-top:20px; }
+.field-copy > div { margin-top:28px; }
+.field-copy a { border-radius:8px; font-weight:500; }
+.field-copy a:first-child { background:#f5efdf; color:#1e3326; }
+.field-copy a:nth-child(2) { color:#fff9e9; border-color:#fff8; background:#16201966; }
+.field-copy a:hover { outline:1px solid currentColor; outline-offset:2px; }
+.market-ledger { position:relative; margin-top:-32px; margin-bottom:0; padding:32px; display:grid; grid-template-columns:1fr 1fr 1.2fr; gap:32px; align-items:center; background:hsl(var(--card)); border-top:3px solid hsl(var(--primary)); border-bottom:1px solid hsl(var(--border)); font-variant-numeric:tabular-nums; }
+.market-ledger header p,.market-ledger header span,.ledger-quote p,.market-ledger dt { color:hsl(var(--muted-foreground)); font-size:14px; }
+.market-ledger h2 { font-size:clamp(28px,3vw,44px); line-height:1.1; margin:8px 0; }
+.ledger-quote { border-inline-start:1px solid hsl(var(--border)); padding-inline-start:32px; }
+.ledger-quote strong { font-size:clamp(28px,3vw,44px); font-weight:500; letter-spacing:-.04em; }
+.ledger-quote span { font-size:14px; }
+.ledger-quote a { display:flex; width:fit-content; align-items:center; gap:8px; margin-top:8px; font-size:14px; color:hsl(var(--primary)); text-decoration:underline; text-underline-offset:4px; }
+.market-ledger dl > div { display:flex; justify-content:space-between; gap:16px; padding-block:8px; border-bottom:1px solid hsl(var(--border)/.65); }
+.market-ledger dd { text-align:end; font-size:14px; font-weight:500; }
+.story-home section:has(.people-grid) { background:hsl(var(--background)); }
+.people-grid { border-top:1px solid hsl(var(--border)); padding-top:24px; }
+.people-panel { background:transparent; color:hsl(var(--foreground)); border:0; padding:0; }
+.people-panel::before { content:""; display:block; aspect-ratio:3.5; background:var(--portrait) center/cover; margin-bottom:20px; }
+.people-grower { --portrait:url("/grower.webp"); }.people-buyer { --portrait:url("/buyer.webp"); }
+.people-panel p,.people-panel li { color:hsl(var(--muted-foreground)); }.people-panel a,.people-panel svg { color:hsl(var(--primary)); }
+.people-panel h3 + svg { display:none; }
+.access-stage { flex:1; min-height:calc(100svh - 64px); display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
+.access-portrait { background:#344132 url("/grower.webp") 84% center / cover; }
+.access-form { display:grid; align-content:center; padding:48px 32px; }
+.access-form > div { min-height:auto; padding:0; }
+.access-form [data-slot="card"] { max-width:400px; background:transparent; border:0; box-shadow:none; }
+.access-form [data-slot="card-header"],.access-form [data-slot="card-content"] { padding-inline:0; text-align:start; }
+.access-form [data-slot="card-title"] { font-size:40px; line-height:1.15; }
+.access-form [data-slot="card-footer"] { padding:20px 0 0; margin-top:20px; background:transparent; }
+.work-stage { flex:1; width:min(100%,1320px); margin:auto; padding:32px; font-variant-numeric:tabular-nums; }
+.route-mast { padding:16px 0 24px; border-bottom:1px solid hsl(var(--border)); }
+.route-mast h1 { font-size:clamp(32px,4vw,52px); line-height:1.12; letter-spacing:-.035em; }
+.route-mast h1 svg { display:none; }
+.work-stage [data-slot="card"] { border-radius:12px; box-shadow:none; }
+.forecast-quote { color:hsl(var(--primary)); }
+.lot-cover { position:relative; height:96px; display:grid; place-items:center; color:hsl(var(--primary)); background:hsl(var(--secondary)); }
+.lot-cover svg { width:44px;height:44px; }.lot-cover img { object-fit:cover; }
+[data-slot="card"]:has(> .lot-cover),[data-slot="card"]:has(> div > .lot-cover) { padding-top:0; }
+.error-scene h1 { font-family:Georgia,serif; }
+@keyframes ledger-enter { from {opacity:.65;transform:translateY(4px)} to {opacity:1;transform:none} }
+@media (prefers-reduced-motion:no-preference) { .field-copy,.access-form,.route-mast,.people-panel.harvest-visible { animation:ledger-enter .25s ease-out; } }
+@media(max-width:740px) {
+ .field-copy,.market-ledger { width:calc(100% - 32px); }
+ .field-opening { padding-bottom:40px; }
+ .field-landscape { background-position: center, 59% center; }
+ .field-foreground {
+   top: 156px;
+   right: -16px;
+   width: min(38vw, 220px);
+   height: 240px;
+   background-size: auto 100%;
+   opacity: .72;
+   mask-image: linear-gradient(90deg, transparent, #000 28%);
+ }
+ .field-scene { min-height:400px; }.field-copy { padding-block:48px 64px; }
+ .field-copy > p { max-width: min(46ch, 80%); }
+ .market-ledger { padding:20px; grid-template-columns:1fr 1fr; gap:20px 12px; margin-top:-20px; }
+ .ledger-quote { padding-inline-start:12px; }.market-ledger dl { grid-column:1/-1; }
+ .access-stage { grid-template-columns:1fr; align-content:start; }.access-portrait { height:132px; }.access-form { padding:24px; }
+ .work-stage { padding:20px 16px; }.route-mast { padding:8px 0 16px; }
 }
-.forecast-start [data-slot="card-content"] { padding: clamp(2rem,4vw,4.5rem) 1.25rem; }
-@media (max-width: 740px) {
-  .forecast-start { grid-template-columns: 1fr; }
-  .forecast-start::before { min-height: 6.5rem; }
+:lang(hi) .harvest-title,:lang(mr) .harvest-title { line-height:1.24;letter-spacing:normal; }
+@media(prefers-reduced-motion:reduce) { html {scroll-behavior:auto} main *,main *::before { animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; } }
+
+/* A consistent reading measure and control rhythm for market and account screens. */
+.route-mast > p,.route-mast > div > p { max-width:68ch; line-height:1.55; }
+.work-stage [data-slot="card-description"],.access-form [data-slot="card-description"] { line-height:1.55; }
+.work-stage [data-slot="card-title"] { text-wrap:pretty; }
+.market-ledger dd { font-variant-numeric:tabular-nums; }
+.market-ledger header,.market-ledger dl,.ledger-quote { min-width:0; }
+.market-ledger dl > div { align-items:baseline; }
+:where(.access-form,.work-stage) :is(input:not([type="checkbox"]):not([type="radio"]),textarea,[data-slot="select-trigger"]) { border-radius:8px; }
+@media(max-width:740px) {
+  .access-form input,.work-stage input,.work-stage textarea { font-size:16px; }
+  .route-mast h1 { text-wrap:balance; }
+  .work-stage [data-slot="card-footer"] { flex-wrap:wrap; row-gap:8px; }
+  .market-ledger dd { max-width:65%; }
 }
+
+
+.brand-wordmark {
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: -.055em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.brand-wordmark > span { font-weight: 500; }

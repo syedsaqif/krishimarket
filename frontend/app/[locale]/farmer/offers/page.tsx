@@ -172,7 +172,7 @@ function FarmerOffersInner() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
         <Card className="flex flex-col justify-between">
           <CardHeader className="pb-3">
-            <CardDescription className="text-xs uppercase tracking-wide">
+            <CardDescription className="text-xs font-medium">
               {t("lotsWithOffers")}
             </CardDescription>
             <CardTitle className="text-2xl sm:text-3xl font-bold">{groups.length}</CardTitle>
@@ -180,7 +180,7 @@ function FarmerOffersInner() {
         </Card>
         <Card className="flex flex-col justify-between">
           <CardHeader className="pb-3">
-            <CardDescription className="text-xs uppercase tracking-wide">
+            <CardDescription className="text-xs font-medium">
               {t("total")}
             </CardDescription>
             <CardTitle className="text-2xl sm:text-3xl font-bold">{totalOffers}</CardTitle>
@@ -188,7 +188,7 @@ function FarmerOffersInner() {
         </Card>
         <Card className="flex flex-col justify-between">
           <CardHeader className="pb-3">
-            <CardDescription className="text-xs uppercase tracking-wide">
+            <CardDescription className="text-xs font-medium">
               {t("awaiting")}
             </CardDescription>
             <CardTitle className="text-2xl sm:text-3xl font-bold text-amber-600">
@@ -310,7 +310,7 @@ function FarmerOffersInner() {
                       <CardContent className="space-y-4 pt-0">
                         <div className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-secondary/40 px-3.5 py-2.5">
                           <div>
-                            <span className="text-xs uppercase tracking-wide text-muted-foreground">
+                            <span className="text-xs font-medium text-muted-foreground">
                               {t("offeredLabel")}
                             </span>
                             <div className="text-lg font-bold text-primary">
@@ -321,7 +321,7 @@ function FarmerOffersInner() {
                             </div>
                           </div>
                           <div className="text-right">
-                            <span className="text-xs uppercase tracking-wide text-muted-foreground">
+                            <span className="text-xs font-medium text-muted-foreground">
                               {t("totalLabel")}
                             </span>
                             <div className="text-base font-semibold text-foreground">

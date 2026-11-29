@@ -133,7 +133,7 @@ export function DeliveryOptionsPicker({
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/60">
                 <Sparkles className="h-4 w-4 text-emerald-700 dark:text-emerald-300" />
               </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <span className="text-xs font-medium capitalize text-emerald-700 dark:text-emerald-400">
                 Recommended Fulfillment Option
               </span>
             </div>
@@ -254,12 +254,12 @@ export function DeliveryOptionsPicker({
 
                 <div className="mt-2.5 flex items-center gap-1.5 pt-1">
                   {isRecommended && (
-                    <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 text-[10px] dark:bg-emerald-950 dark:text-emerald-300">
+                    <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 text-[11px] dark:bg-emerald-950 dark:text-emerald-300">
                       Recommended
                     </Badge>
                   )}
                   {option.badge && (
-                    <Badge variant="outline" className="border-amber-300 text-amber-800 dark:text-amber-300 text-[10px]">
+                    <Badge variant="outline" className="border-amber-300 text-amber-800 dark:text-amber-300 text-[11px]">
                       {option.badge}
                     </Badge>
                   )}

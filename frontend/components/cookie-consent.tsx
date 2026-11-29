@@ -49,9 +49,9 @@ export function CookieConsent() {
       aria-label="Cookie consent"
     >
       <div className="mx-auto max-w-5xl px-4 pb-4">
-        <div className="relative overflow-hidden rounded-2xl border bg-card/95 shadow-2xl backdrop-blur-md">
+        <div className="relative overflow-hidden rounded-2xl border bg-card/95 shadow-lg">
           {/* Decorative gradient bar */}
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-[#87A96B] to-accent" />
+          <div className="absolute inset-x-0 top-0 h-px bg-primary" />
 
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
             {/* Icon + text */}

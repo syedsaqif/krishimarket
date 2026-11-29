@@ -418,7 +418,7 @@ function FarmerLotsInner() {
                               </span>
                               <Badge
                                 variant="secondary"
-                                className={`text-[10px] uppercase tracking-wider ${
+                                className={`text-[11px] font-medium ${
                                   suggestedHub.is_regional_fallback
                                     ? "bg-accent/20 text-accent hover:bg-accent/20"
                                     : "bg-primary/20 text-primary hover:bg-primary/20"
@@ -515,7 +515,7 @@ function FarmerLotsInner() {
             return (
               <Card
                 key={lot.id}
-                className="flex flex-col justify-between overflow-hidden transition-all duration-200 hover:shadow-md border border-border/80"
+                className="flex flex-col justify-between overflow-hidden transition-colors hover:border-primary/40 border border-border/80"
               >
                 <div>
                   <LotCover lot={lot} />

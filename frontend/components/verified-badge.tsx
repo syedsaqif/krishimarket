@@ -15,7 +15,7 @@ export function VerifiedBadge({
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full bg-emerald-100 font-semibold text-emerald-700",
-        compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-xs",
+        compact ? "px-1.5 py-0.5 text-[11px]" : "px-2 py-0.5 text-xs",
         className
       )}
       title="Verified business"

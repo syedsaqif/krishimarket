@@ -115,7 +115,7 @@ function TypeLabel({ type }: { type: LogisticsType }) {
     return (
       <Badge
         variant="secondary"
-        className="rounded-sm bg-sky-100 px-1.5 py-0 text-[10px] font-medium text-sky-700 hover:bg-sky-100 dark:bg-sky-900/40 dark:text-sky-300"
+        className="rounded-sm bg-sky-100 px-1.5 py-0 text-[11px] font-medium text-sky-700 hover:bg-sky-100 dark:bg-sky-900/40 dark:text-sky-300"
       >
         Cold Storage
       </Badge>
@@ -124,7 +124,7 @@ function TypeLabel({ type }: { type: LogisticsType }) {
   return (
     <Badge
       variant="secondary"
-      className="rounded-sm bg-amber-100 px-1.5 py-0 text-[10px] font-medium text-amber-700 hover:bg-amber-100 dark:bg-amber-900/40 dark:text-amber-300"
+      className="rounded-sm bg-amber-100 px-1.5 py-0 text-[11px] font-medium text-amber-700 hover:bg-amber-100 dark:bg-amber-900/40 dark:text-amber-300"
     >
       Mandi / APMC
     </Badge>

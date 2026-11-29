@@ -8,7 +8,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { NotificationBell } from "@/components/notification-bell";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { Sprout, LogOut, Menu, X, ArrowUpRight } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { LogOut, Menu, X, ArrowUpRight } from "lucide-react";
 
 function NavLink({
   href,
@@ -138,12 +139,8 @@ export function Navbar() {
         {/* Logo + desktop nav */}
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="KrishiMarket home">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10">
-              <Sprout className="h-4 w-4 text-primary" aria-hidden="true" />
-            </div>
-            <span className="font-display text-[1.05rem] font-semibold tracking-tight text-foreground">
-              KrishiMarket
-            </span>
+            <BrandMark size={32} />
+            <span className="brand-wordmark text-foreground">Krishi<span>Market</span></span>
           </Link>
 
           {/* Desktop nav */}
@@ -179,7 +176,7 @@ export function Navbar() {
                   {t("hi", { name: user.name as string })}
                 </span>
                 <span
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                  className={`rounded px-1.5 py-0.5 text-[11px] font-medium capitalize ${
                     user.role === "farmer"
                       ? "bg-primary/10 text-primary"
                       : user.role === "admin"
@@ -246,7 +243,7 @@ export function Navbar() {
                     {t("hi", { name: user.name as string })}
                   </span>
                   <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                    className={`rounded px-1.5 py-0.5 text-[11px] font-medium capitalize ${
                       user.role === "farmer"
                         ? "bg-primary/10 text-primary"
                         : user.role === "admin"

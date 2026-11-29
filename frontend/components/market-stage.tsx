@@ -1,19 +1,15 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 
 export function MarketStage({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const home = useTranslations("home");
   if (path === "/") return <main className="story-home">{children}</main>;
 
   const auth = /^\/(login|register|forgot-password)(\/|$)/.test(path);
   if (auth) return (
     <main className="access-stage" key={path}>
-      <aside className="access-portrait" aria-hidden="true">
-        <div className="access-caption"><span>{home("headline")}</span><em>{home("headlineAccent")}</em></div>
-      </aside>
+      <aside className="access-portrait" aria-hidden="true" />
       <div className="access-form">{children}</div>
     </main>
   );

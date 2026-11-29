@@ -327,7 +327,7 @@ function TransactionsInner() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <Card className="flex flex-col justify-between">
           <CardHeader className="pb-3">
-            <CardDescription className="flex items-center gap-1.5 text-xs uppercase tracking-wide">
+            <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
               <Receipt className="h-3.5 w-3.5" />
               {t("totalDeals")}
             </CardDescription>
@@ -336,7 +336,7 @@ function TransactionsInner() {
         </Card>
         <Card className="flex flex-col justify-between">
           <CardHeader className="pb-3">
-            <CardDescription className="flex items-center gap-1.5 text-xs uppercase tracking-wide">
+            <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
               <Banknote className="h-3.5 w-3.5" />
               {t("totalValue")}
             </CardDescription>
@@ -347,7 +347,7 @@ function TransactionsInner() {
         </Card>
         <Card className="flex flex-col justify-between">
           <CardHeader className="pb-3">
-            <CardDescription className="flex items-center gap-1.5 text-xs uppercase tracking-wide">
+            <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
               {t("pendingPayment")}
             </CardDescription>
             <CardTitle className="text-2xl sm:text-3xl font-bold text-accent">
@@ -357,7 +357,7 @@ function TransactionsInner() {
         </Card>
         <Card className="flex flex-col justify-between">
           <CardHeader className="pb-3">
-            <CardDescription className="flex items-center gap-1.5 text-xs uppercase tracking-wide">
+            <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
               {t("completed")}
             </CardDescription>
             <CardTitle className="text-2xl sm:text-3xl font-bold text-primary">
@@ -528,7 +528,7 @@ function TransactionsInner() {
 
                     <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 lg:gap-5 self-stretch lg:self-auto justify-between lg:justify-end shrink-0">
                       <div className="shrink-0 rounded-lg border border-border/50 bg-secondary/40 px-4 py-3 min-w-[140px] sm:min-w-[170px] text-left sm:text-right">
-                        <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                        <div className="text-xs font-medium text-muted-foreground">
                           {t("finalAmount")}
                         </div>
                         <div className="mt-0.5 text-2xl font-bold text-primary">

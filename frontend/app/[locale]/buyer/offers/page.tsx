@@ -105,7 +105,7 @@ function BuyerOffersInner() {
       <div className="grid gap-4 sm:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase tracking-wide">
+            <CardDescription className="text-xs font-medium">
               {t("total")}
             </CardDescription>
             <CardTitle className="text-3xl">{counts.all}</CardTitle>
@@ -113,7 +113,7 @@ function BuyerOffersInner() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase tracking-wide">
+            <CardDescription className="text-xs font-medium">
               {tOffers("statusPending")}
             </CardDescription>
             <CardTitle className="text-3xl text-amber-600">
@@ -123,7 +123,7 @@ function BuyerOffersInner() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase tracking-wide">
+            <CardDescription className="text-xs font-medium">
               {tOffers("statusAccepted")}
             </CardDescription>
             <CardTitle className="text-3xl text-primary">
@@ -133,7 +133,7 @@ function BuyerOffersInner() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase tracking-wide">
+            <CardDescription className="text-xs font-medium">
               {tOffers("statusRejected")}
             </CardDescription>
             <CardTitle className="text-3xl text-slate-500">
@@ -219,7 +219,7 @@ function BuyerOffersInner() {
             return (
               <Card
                 key={offer.id}
-                className={`overflow-hidden transition-shadow hover:shadow-md ${borderCls}`}
+                className={`overflow-hidden transition-colors hover:border-primary/40 ${borderCls}`}
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-3">
