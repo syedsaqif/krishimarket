@@ -13,44 +13,44 @@
   /* ── Light Mode ─────────────────────────────────────────────────────────── */
   :root {
     /* Background & surfaces */
-    --background:       45 18% 95%;       /* warm off-white #F5F2EC */
-    --foreground:       160 12% 12%;      /* near-black with green tint */
-    --card:             0 0% 100%;        /* pure white cards */
-    --card-foreground:  160 12% 12%;
-    --popover:          0 0% 100%;
-    --popover-foreground: 160 12% 12%;
+    --background: 40 48% 94%;
+    --foreground: 25 35% 19%;
+    --card: 42 54% 97%;
+    --card-foreground: 25 35% 19%;
+    --popover: 42 54% 97%;
+    --popover-foreground: 25 35% 19%;
 
     /* Primary — agricultural green */
-    --primary:          163 72% 32%;      /* #18A476 deep green */
-    --primary-foreground: 45 18% 97%;
+    --primary: 24.26 35.34% 26.08%;
+    --primary-foreground: 40 48% 96%;
 
     /* Secondary surface */
-    --secondary:        150 16% 91%;      /* light green-grey */
-    --secondary-foreground: 160 12% 20%;
+    --secondary: 87 21% 83%;
+    --secondary-foreground: 26 35% 18%;
 
     /* Muted */
-    --muted:            150 14% 92%;
-    --muted-foreground: 160 8% 46%;
+    --muted: 39 22% 87%;
+    --muted-foreground: 27 15% 34%;
 
     /* Accent — warm amber/gold */
-    --accent:           38 75% 50%;       /* #D4921A warm amber */
-    --accent-foreground: 160 12% 12%;
+    --accent: 33.63 74.59% 47.84%;
+    --accent-foreground: 24 50% 9%;
 
     /* Semantic */
     --destructive:      3 72% 48%;        /* clean red */
     --destructive-foreground: 45 18% 97%;
 
     /* Borders & inputs */
-    --border:           150 14% 82%;
-    --input:            150 14% 85%;
-    --ring:             163 72% 38%;
+    --border: 35 22% 76%;
+    --input: 35 20% 63%;
+    --ring: 25 48% 37%;
 
     /* Border radius base */
     --radius:           0.5rem;
 
     /* Chart palette */
-    --chart-1:          163 72% 40%;      /* green */
-    --chart-2:          38 75% 55%;       /* amber */
+    --chart-1: 93 25% 40%;
+    --chart-2: 34 70% 42%;
     --chart-3:          200 65% 48%;      /* blue */
     --chart-4:          280 55% 56%;      /* purple */
     --chart-5:          12 72% 52%;       /* clay/red */
@@ -59,43 +59,43 @@
   /* ── Dark Mode ──────────────────────────────────────────────────────────── */
   .dark {
     /* Background layers — green-black family */
-    --background:       153 18% 7%;       /* #0D1411 very dark */
-    --foreground:       60 9% 93%;        /* #F3F2EC warm white */
+    --background: 25 23% 10%;
+    --foreground: 40 40% 91%;
 
     /* Card surfaces — layered elevation */
-    --card:             155 14% 11%;      /* #141D19 primary surface */
-    --card-foreground:  60 9% 93%;
-    --popover:          155 14% 11%;
-    --popover-foreground: 60 9% 93%;
+    --card: 27 20% 15%;
+    --card-foreground: 40 40% 91%;
+    --popover: 27 20% 15%;
+    --popover-foreground: 40 40% 91%;
 
     /* Primary — modern agricultural green */
-    --primary:          163 68% 41%;      /* #22B488 vivid green */
-    --primary-foreground: 153 18% 7%;     /* dark bg on green */
+    --primary: 87 28% 69%;
+    --primary-foreground: 24 36% 12%;
 
     /* Secondary surface — slightly lifted */
-    --secondary:        157 12% 16%;      /* #1B2520 */
-    --secondary-foreground: 60 9% 88%;
+    --secondary: 88 15% 22%;
+    --secondary-foreground: 42 33% 90%;
 
     /* Muted — for subdued text / backgrounds */
-    --muted:            155 10% 16%;      /* #1A2420 */
-    --muted-foreground: 155 6% 58%;       /* #8EA89F */
+    --muted: 28 13% 21%;
+    --muted-foreground: 39 18% 73%;
 
     /* Accent — warm amber/gold, used sparingly */
-    --accent:           38 68% 54%;       /* #D9A83D */
-    --accent-foreground: 153 18% 7%;
+    --accent: 35 78% 62%;
+    --accent-foreground: 24 46% 11%;
 
     /* Semantic */
     --destructive:      3 65% 52%;
     --destructive-foreground: 60 9% 97%;
 
     /* Borders — very subtle */
-    --border:           155 14% 20%;      /* rgba-like subtle */
-    --input:            155 12% 19%;
-    --ring:             163 68% 45%;
+    --border: 30 16% 31%;
+    --input: 31 17% 41%;
+    --ring: 35 78% 62%;
 
     /* Chart palette */
-    --chart-1:          163 68% 48%;      /* green */
-    --chart-2:          38 68% 58%;       /* amber */
+    --chart-1: 89 32% 65%;
+    --chart-2: 35 78% 62%;
     --chart-3:          200 65% 55%;      /* blue */
     --chart-4:          280 55% 62%;      /* purple */
     --chart-5:          12 65% 58%;       /* clay */
@@ -265,4 +265,62 @@
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+.harvest-title {
+  color: hsl(var(--primary));
+  font-family: Georgia, var(--font-noto-devanagari), serif;
+  font-size: clamp(3rem, 5.7vw, 6rem);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.harvest-title span, .harvest-title em { display: block; }
+.harvest-title em { color: #82501f; font-weight: 400; }
+.dark .harvest-title em { color: #efae67; }
+:lang(hi) .harvest-title, :lang(mr) .harvest-title { line-height: 1.27; letter-spacing: normal; }
+.harvest-frame {
+  position: relative;
+  padding: 0 0 .85rem .85rem;
+  max-height: 39rem;
+  aspect-ratio: 1 / 1.05;
+  width: 100%;
+}
+.harvest-frame::before, .harvest-arch {
+  border-radius: 50% 50% 2px 2px / 42% 42% 2px 2px;
+}
+.harvest-frame::before {
+  content: "";
+  position: absolute;
+  inset: .85rem .85rem 0 0;
+  background: #87a96b;
+}
+.harvest-arch { position: relative; height: 100%; overflow: hidden; background: #87a96b; }
+.harvest-field, .harvest-grain {
+  position: absolute;
+  inset: -48px 0;
+  background: url("/harvest-ghats.webp") center 57% / cover;
+}
+.harvest-field { transform: translateY(var(--drift, 0px)); }
+.harvest-grain {
+  transform: translateY(calc(var(--drift, 0px) * -.55));
+  mask-image: linear-gradient(transparent 65%, black 88%);
+}
+.harvest-sage { background: color-mix(in srgb, #87a96b 36%, hsl(var(--card))); }
+@keyframes harvest-enter {
+  from { opacity: 0; transform: translateY(1.1rem); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .harvest-title > *, .harvest-visible { animation: harvest-enter .65s ease-out both; }
+  .harvest-title em, .harvest-visible:nth-child(2) { animation-delay: .12s; }
+  .harvest-visible:nth-child(3) { animation-delay: .2s; }
+}
+@media (max-width: 1023px) {
+  .harvest-frame { aspect-ratio: 1.65; }
+  .harvest-grain { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .price-reveal { animation: none; }
+  .harvest-grain { display: none; }
 }

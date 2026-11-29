@@ -5,8 +5,8 @@
   "start_url": "/en",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fdfaf4",
-  "theme_color": "#234936",
+  "background_color": "#F7F2E8",
+  "theme_color": "#5A3E2B",
   "lang": "en",
   "categories": ["business", "shopping", "productivity"],
   "icons": [

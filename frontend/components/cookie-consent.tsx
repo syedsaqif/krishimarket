@@ -51,12 +51,12 @@ export function CookieConsent() {
       <div className="mx-auto max-w-5xl px-4 pb-4">
         <div className="relative overflow-hidden rounded-2xl border bg-card/95 shadow-2xl backdrop-blur-md">
           {/* Decorative gradient bar */}
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-400" />
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-[#87A96B] to-accent" />
 
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
             {/* Icon + text */}
             <div className="flex items-start gap-3 sm:items-center">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
                 <Cookie className="h-5 w-5" />
               </div>
               <div className="space-y-1">
@@ -68,7 +68,7 @@ export function CookieConsent() {
                   management. By continuing, you agree to our{" "}
                   <Link
                     href="/privacy"
-                    className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+                    className="font-medium text-primary underline underline-offset-2 hover:text-foreground"
                   >
                     Privacy Policy
                   </Link>
@@ -90,7 +90,7 @@ export function CookieConsent() {
               <Button
                 size="sm"
                 onClick={handleAccept}
-                className="bg-emerald-600 hover:bg-emerald-700"
+                className="bg-primary hover:bg-primary/90"
               >
                 Accept cookies
               </Button>
