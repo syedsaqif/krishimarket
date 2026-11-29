@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 export function LotCover({ lot }: { lot: Lot }) {
   const photo = typeof lot.image_url === "string" ? lot.image_url : "";
   const [loaded, setLoaded] = useState(false);
+  const [failedPhoto, setFailedPhoto] = useState("");
 
   const Icon = /wheat|rice|grain|millet|maize/i.test(lot.commodity)
     ? Wheat
@@ -19,7 +20,7 @@ export function LotCover({ lot }: { lot: Lot }) {
 
   return (
     <div className="lot-cover group/cover" aria-hidden="true">
-      {photo ? (
+      {photo && photo !== failedPhoto ? (
         <>
           {!loaded && <div className="absolute inset-0 shimmer-bg" />}
           <Image
@@ -29,6 +30,7 @@ export function LotCover({ lot }: { lot: Lot }) {
             alt=""
             src={resolveApiUrl(photo)}
             onLoad={() => setLoaded(true)}
+            onError={() => setFailedPhoto(photo)}
             className={cn(
               "object-cover transition-all duration-500",
               loaded ? "opacity-100" : "opacity-0"

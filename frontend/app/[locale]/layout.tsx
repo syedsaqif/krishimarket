@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Bree_Serif, DM_Sans, Noto_Sans_Devanagari } from "next/font/google";
-import { NextIntlClientProvider } from "next-intl";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { AuthProvider } from "@/lib/auth-context";
@@ -114,10 +114,10 @@ export default async function LocaleLayout({
   params,
 }: Readonly<{
   children: React.ReactNode;
-  params: { locale: (typeof routing.locales)[number] };
+  params: Promise<{ locale: string }>;
 }>) {
-  const locale = params.locale;
-  if (!routing.locales.includes(locale)) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
   setRequestLocale(locale);

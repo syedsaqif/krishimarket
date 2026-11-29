@@ -161,10 +161,7 @@ export default function BrowseLotsPage() {
   }, [applied]);
 
   const onApply = () => {
-    setApplied({
-      ...filters,
-      district: filters.state === applied.state ? filters.district : "",
-    });
+    setApplied({ ...filters });
   };
 
   const onReset = () => {
