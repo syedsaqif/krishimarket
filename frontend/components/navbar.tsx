@@ -34,6 +34,7 @@ function NavLink({
   return (
     <Link
       href={href}
+      aria-current={active ? "page" : undefined}
       onClick={onClick}
       className={`relative py-1 text-sm font-medium transition-colors duration-200 ${
         active
@@ -172,20 +173,20 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full border-b transition-all duration-300 ${
+      className={`sticky top-0 z-40 w-full border-b bg-background transition-[border-color,box-shadow] duration-300 ${
         scrolled
-          ? "border-border/75 bg-background/90 shadow-sm backdrop-blur-xl supports-[backdrop-filter]:bg-background/75"
-          : "border-border/40 bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/80"
+          ? "border-border shadow-sm"
+          : "border-border/65"
       }`}
     >
-      <div className="w-full max-w-7xl mx-auto flex h-14 items-center justify-between px-4 sm:px-6">
+      <div className="site-frame flex h-14 items-center justify-between gap-3">
         {/* Logo + desktop nav */}
-        <div className="flex items-center gap-8">
+        <div className="flex min-w-0 items-center gap-6">
           <Link href="/" className="group flex items-center gap-2 shrink-0" aria-label="KrishiMarket home">
-            <span className="transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3">
+            <span className="transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3 max-[360px]:w-7">
               <BrandMark size={32} />
             </span>
-            <span className="brand-wordmark text-foreground transition-colors group-hover:text-primary">Krishi<span>Market</span></span>
+            <span className="brand-wordmark text-foreground max-[360px]:!text-sm transition-colors group-hover:text-primary">Krishi<span>Market</span></span>
           </Link>
 
           {/* Desktop nav */}
@@ -203,7 +204,7 @@ export function Navbar() {
         </div>
 
         {/* Right side controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-[360px]:gap-1">
           <LanguageSwitcher />
           <ThemeToggle />
           {isAuthenticated && !isLoading && (
@@ -284,9 +285,9 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-border/50 bg-card/95 backdrop-blur-lg md:hidden"
+            className="overflow-hidden border-t border-border/60 bg-card md:hidden"
           >
-            <nav className="container mx-auto max-w-7xl px-4 py-4 sm:px-6" aria-label="Mobile navigation">
+            <nav className="site-frame py-4" aria-label="Mobile navigation">
             {isAuthenticated && !isLoading && user ? (
               <>
                 {/* User info row */}

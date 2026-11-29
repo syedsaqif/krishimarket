@@ -92,7 +92,9 @@ export default function ForgotPasswordPage() {
       <div className="flex min-h-[calc(100vh-10rem)] items-center justify-center py-8">
         <Card className="w-full max-w-md text-center">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold">{t("success")}</CardTitle>
+            <CardTitle>
+              <h1>{t("success")}</h1>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <Button asChild>
@@ -108,7 +110,9 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-[calc(100vh-10rem)] items-center justify-center py-8">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-bold">{t("title")}</CardTitle>
+          <CardTitle>
+            <h1>{t("title")}</h1>
+          </CardTitle>
           <CardDescription>{t("subtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">

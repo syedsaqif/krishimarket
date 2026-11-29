@@ -229,9 +229,7 @@ export default function LotDetailPage() {
                           {tLots("grade", { grade: lot.quality_grade })}
                         </Badge>
                       </div>
-                      <CardTitle className="mt-3 text-3xl font-bold tracking-tight">
-                        {lot.commodity}
-                      </CardTitle>
+                      <h1 className="market-lot-title mt-3">{lot.commodity}</h1>
                       <CardDescription className="mt-2 inline-flex items-center gap-1.5 text-base">
                         <Sprout className="h-4 w-4 text-primary" />
                         {lot.commodity}
@@ -245,12 +243,12 @@ export default function LotDetailPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <div className="grid gap-px rounded-xl border border-border/60 bg-border/60 sm:grid-cols-3 overflow-hidden">
+                  <div className="market-lot-facts grid gap-px border-y border-border/65 bg-border/65 sm:grid-cols-3">
                     <div className="space-y-1 bg-card px-5 py-4 transition-colors hover:bg-secondary/20">
                       <div className="text-xs font-medium text-muted-foreground">
                         {t("askingPrice")}
                       </div>
-                      <div className="text-2xl font-bold text-primary">
+                      <div className="text-2xl font-medium text-primary">
                         <Counter value={Number(lot.asking_price_per_kg)} prefix="₹" duration={0.9} />
                         <span className="ml-1 text-sm font-medium text-muted-foreground">
                           {tCommon("perKg")}
@@ -262,7 +260,7 @@ export default function LotDetailPage() {
                         <Scale className="h-3 w-3" />
                         {t("availableQty")}
                       </div>
-                      <div className="text-2xl font-bold">
+                      <div className="text-2xl font-medium">
                         <Counter value={Number(lot.quantity_kg)} duration={0.9} />
                         <span className="ml-1 text-sm font-medium text-muted-foreground">
                           {tCommon("kg")}
@@ -273,7 +271,7 @@ export default function LotDetailPage() {
                       <div className="text-xs font-medium text-muted-foreground">
                         {t("totalValue")}
                       </div>
-                      <div className="text-2xl font-bold">
+                      <div className="text-2xl font-medium">
                         <Counter
                           value={Number(lot.asking_price_per_kg) * Number(lot.quantity_kg)}
                           prefix="₹"
@@ -285,7 +283,7 @@ export default function LotDetailPage() {
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     {lot.state || lot.district ? (
-                      <div className="group/loc flex items-start gap-3 rounded-lg border border-border/70 bg-secondary/20 p-4 transition-colors hover:border-primary/40">
+                      <div className="group/loc flex items-start gap-3 rounded-lg border border-border/70 bg-card p-4 transition-colors hover:border-primary/40">
                         <MapPin className="mt-0.5 h-5 w-5 text-primary transition-transform group-hover/loc:-translate-y-0.5" />
                         <div>
                           <div className="text-xs font-medium text-muted-foreground">

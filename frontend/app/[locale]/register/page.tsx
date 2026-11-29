@@ -124,8 +124,8 @@ export default function RegisterPage() {
     <div className="flex min-h-[calc(100vh-10rem)] items-center justify-center py-8">
       <Card className="w-full max-w-lg">
         <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-bold">
-            {step === "details" ? t("title") : t("verifyTitle")}
+          <CardTitle>
+            <h1>{step === "details" ? t("title") : t("verifyTitle")}</h1>
           </CardTitle>
           <CardDescription>
             {step === "details" ? t("subtitle") : t("verifySubtitle", { phone })}

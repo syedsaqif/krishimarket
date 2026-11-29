@@ -39,7 +39,7 @@ export function LanguageSwitcher() {
       <Select value={locale} onValueChange={handleChange}>
         <SelectTrigger
           aria-label={t("label")}
-          className="h-9 w-[7.5rem] gap-1 text-xs"
+          className="h-9 w-[7.5rem] gap-1 text-xs max-[360px]:w-20"
         >
           <SelectValue />
         </SelectTrigger>

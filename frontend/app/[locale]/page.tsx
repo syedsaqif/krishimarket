@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, Check, Sparkles, TrendingUp, Wheat } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, Check } from "lucide-react";
 import { HarvestMotion } from "@/components/harvest-motion";
 import { Link } from "@/i18n/navigation";
 import {
@@ -26,31 +27,31 @@ export default async function Home() {
         <div className="field-opening">
           <div className="field-landscape" aria-hidden="true" />
           <div className="field-mesh" aria-hidden="true" />
-          <FloatingShapes variant="hero" />
+          <FloatingShapes variant="hero" className="field-ambient" />
 
           <section className="field-scene">
             <div className="field-copy">
               <h1 className="harvest-title">
-                <TextReveal text={t("headline")} />
+                <TextReveal text={t("headline")} className="harvest-title-line" />
                 <TextReveal
                   text={t("headlineAccent")}
                   delay={0.2}
-                  className="text-amber-200/95"
+                  className="harvest-title-line"
                 />
               </h1>
 
               <RevealSlide direction="up" delay={0.32}>
-                <p className="mt-7 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl">
+                <p className="field-summary">
                   {t("subtitle")}
                 </p>
               </RevealSlide>
 
               <RevealSlide direction="up" delay={0.44}>
-                <div className="mt-9 flex flex-wrap gap-3">
+                <div className="field-actions">
                   <MagneticHover>
                     <Link
                       href="/register"
-                      className="inline-flex h-11 items-center gap-2 rounded-sm bg-primary px-5 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
+                      className="field-button field-button-primary"
                     >
                       {t("ctaPutLot")} <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -58,7 +59,7 @@ export default async function Home() {
                   <MagneticHover>
                     <Link
                       href="/lots"
-                      className="inline-flex h-11 items-center gap-2 rounded-sm border border-primary/30 bg-transparent px-5 text-sm font-semibold text-primary hover:bg-secondary"
+                      className="field-button field-button-secondary"
                     >
                       {t("ctaBrowse")}
                     </Link>
@@ -76,7 +77,7 @@ export default async function Home() {
             >
               <header>
                 <p className="inline-flex items-center gap-1.5">
-                  <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
                   {t("boardSample")}
                 </p>
                 <h2 id="market-heading">{t("boardSubtitle")}</h2>
@@ -124,147 +125,118 @@ export default async function Home() {
         </div>
 
         {/* ── Two Sides: Farmers & Buyers ──────────────────────────────── */}
-        <section className="relative border-b border-border/70 bg-secondary/40 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="mx-auto max-w-7xl">
+        <section className="home-roles home-section">
+          <div className="home-frame">
             <ScrollReveal>
-              <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:items-end">
+              <div className="home-section-intro">
                 <RevealItem>
-                  <h2 className="mt-3 max-w-md font-display text-4xl leading-tight sm:text-5xl">
+                  <h2 className="home-display">
                     {t("twoSidesHeadline")}
                   </h2>
                 </RevealItem>
                 <RevealItem>
-                  <p className="max-w-xl text-lg leading-8 text-muted-foreground">
+                  <p className="home-intro-copy">
                     {t("twoSidesDesc")}
                   </p>
                 </RevealItem>
               </div>
             </ScrollReveal>
 
-            <ScrollReveal stagger={0.14} className="people-grid mt-12 grid gap-6 md:grid-cols-2">
-              <RevealItem>
-                <GlowCard className="h-full p-6 sm:p-8 surface-elevated">
-                  <div className="people-panel people-grower">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-display text-3xl">{t("forFarmers")}</h3>
-                      <Wheat className="h-7 w-7 text-accent" />
-                    </div>
-                    <p className="mt-4">{t("forFarmersDesc")}</p>
-                    <ul className="mt-7 space-y-3 text-sm">
-                      <li className="flex gap-3">
-                        <Check className="h-5 w-5 shrink-0 text-accent" />
-                        {t("farmerPts1")}
-                      </li>
-                      <li className="flex gap-3">
-                        <Check className="h-5 w-5 shrink-0 text-accent" />
-                        {t("farmerPts2")}
-                      </li>
-                      <li className="flex gap-3">
-                        <Check className="h-5 w-5 shrink-0 text-accent" />
-                        {t("farmerPts3")}
-                      </li>
-                    </ul>
-                    <Link
-                      href="/register"
-                      className="group/cta mt-8 inline-flex items-center gap-2 font-semibold link-underline-draw"
-                    >
-                      {t("startSelling")}{" "}
-                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
-                    </Link>
-                  </div>
-                </GlowCard>
-              </RevealItem>
+            <ScrollReveal stagger={0.14} className="people-grid">
+              {(["grower", "buyer"] as const).map((role) => {
+                const farmer = role === "grower";
+                const points = farmer
+                  ? [t("farmerPts1"), t("farmerPts2"), t("farmerPts3")]
+                  : [t("buyerPts1"), t("buyerPts2"), t("buyerPts3")];
 
-              <RevealItem>
-                <GlowCard
-                  className="h-full p-6 sm:p-8 surface-elevated"
-                  glowColor="hsl(var(--accent) / 0.14)"
-                >
-                  <div className="people-panel people-buyer">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-display text-3xl">{t("forBuyers")}</h3>
-                      <TrendingUp className="h-7 w-7 text-accent" />
-                    </div>
-                    <p className="mt-4">{t("forBuyersDesc")}</p>
-                    <ul className="mt-7 space-y-3 text-sm">
-                      <li className="flex gap-3">
-                        <Check className="h-5 w-5 shrink-0 text-accent" />
-                        {t("buyerPts1")}
-                      </li>
-                      <li className="flex gap-3">
-                        <Check className="h-5 w-5 shrink-0 text-accent" />
-                        {t("buyerPts2")}
-                      </li>
-                      <li className="flex gap-3">
-                        <Check className="h-5 w-5 shrink-0 text-accent" />
-                        {t("buyerPts3")}
-                      </li>
-                    </ul>
-                    <Link
-                      href="/register"
-                      className="group/cta mt-8 inline-flex items-center gap-2 font-semibold link-underline-draw"
+                return (
+                  <RevealItem key={role}>
+                    <GlowCard
+                      className="people-card h-full"
+                      glowColor="hsl(var(--primary) / 0.07)"
                     >
-                      {t("startBuying")}{" "}
-                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
-                    </Link>
-                  </div>
-                </GlowCard>
-              </RevealItem>
+                      <article className={`people-panel people-${role}`}>
+                        <div className="people-photo">
+                          <Image
+                            src={`/onion-${role}.webp`}
+                            alt={farmer ? t("farmerPhotoAlt") : t("buyerPhotoAlt")}
+                            fill
+                            sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1264px) 48vw, 588px"
+                          />
+                        </div>
+                        <div className="people-copy">
+                          <h3 className="home-display">{farmer ? t("forFarmers") : t("forBuyers")}</h3>
+                          <p>{farmer ? t("forFarmersDesc") : t("forBuyersDesc")}</p>
+                          <ul>
+                            {points.map((point) => (
+                              <li key={point}>
+                                <Check aria-hidden="true" />
+                                {point}
+                              </li>
+                            ))}
+                          </ul>
+                          <Link href="/register" className="people-action group/cta link-underline-draw">
+                            {farmer ? t("startSelling") : t("startBuying")}
+                            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" aria-hidden="true" />
+                          </Link>
+                        </div>
+                      </article>
+                    </GlowCard>
+                  </RevealItem>
+                );
+              })}
             </ScrollReveal>
           </div>
         </section>
 
         {/* ── How It Works ─────────────────────────────────────────────── */}
-        <section className="topographic-bg px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="mx-auto max-w-7xl">
+        <section className="home-section home-steps">
+          <div className="home-frame">
             <RevealSlide direction="up">
-              <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-                <Sparkles className="h-4 w-4 text-accent" />
-                <p>{t("howWorksLabel")}</p>
-              </div>
+              <h2 className="home-display">{t("howWorksLabel")}</h2>
             </RevealSlide>
 
-            <div className="mt-6">
+            <div className="home-step-track">
               <HowItWorksLine />
               <ScrollReveal
                 stagger={0.14}
-                className="grid gap-0 border-y border-border/70 md:grid-cols-3"
+                className="home-step-grid"
               >
                 <RevealItem>
-                  <div className="group h-full border-b border-border/70 py-8 transition-colors hover:bg-card/55 md:border-b-0 md:border-r md:px-8 md:first:pl-4">
-                    <span className="font-display text-4xl text-accent transition-transform duration-300 inline-block group-hover:scale-110">
+                  <div className="group home-step">
+                    <span className="home-step-number transition-transform duration-300 group-hover:scale-110">
                       0<Counter value={1} duration={0.6} formatIndian={false} />
                     </span>
-                    <h3 className="mt-5 text-lg font-bold group-hover:text-primary transition-colors">
+                    <h3 className="home-step-title transition-colors group-hover:text-primary">
                       {t("step1Title")}
                     </h3>
-                    <p className="mt-2 max-w-xs leading-7 text-muted-foreground">
+                    <p className="home-step-copy">
                       {t("step1Desc")}
                     </p>
                   </div>
                 </RevealItem>
                 <RevealItem>
-                  <div className="group h-full border-b border-border/70 py-8 transition-colors hover:bg-card/55 md:border-b-0 md:border-r md:px-8">
-                    <span className="font-display text-4xl text-accent transition-transform duration-300 inline-block group-hover:scale-110">
+                  <div className="group home-step">
+                    <span className="home-step-number transition-transform duration-300 group-hover:scale-110">
                       0<Counter value={2} duration={0.75} formatIndian={false} />
                     </span>
-                    <h3 className="mt-5 text-lg font-bold group-hover:text-primary transition-colors">
+                    <h3 className="home-step-title transition-colors group-hover:text-primary">
                       {t("step2Title")}
                     </h3>
-                    <p className="mt-2 max-w-xs leading-7 text-muted-foreground">
+                    <p className="home-step-copy">
                       {t("step2Desc")}
                     </p>
                   </div>
                 </RevealItem>
                 <RevealItem>
-                  <div className="group h-full border-b border-border/70 py-8 transition-colors hover:bg-card/55 md:border-b-0 md:px-8 md:last:pr-4">
-                    <span className="font-display text-4xl text-accent transition-transform duration-300 inline-block group-hover:scale-110">
+                  <div className="group home-step">
+                    <span className="home-step-number transition-transform duration-300 group-hover:scale-110">
                       0<Counter value={3} duration={0.9} formatIndian={false} />
                     </span>
-                    <h3 className="mt-5 text-lg font-bold group-hover:text-primary transition-colors">
+                    <h3 className="home-step-title transition-colors group-hover:text-primary">
                       {t("step3Title")}
                     </h3>
-                    <p className="mt-2 max-w-xs leading-7 text-muted-foreground">
+                    <p className="home-step-copy">
                       {t("step3Desc")}
                     </p>
                   </div>
@@ -275,13 +247,13 @@ export default async function Home() {
         </section>
 
         {/* ── Bottom CTA with Parallax & Ambient Glow ──────────────────── */}
-        <ParallaxSection speed={0.18} className="bg-primary text-primary-foreground">
-          <section className="relative px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-            <FloatingShapes variant="cta" />
-            <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-end md:justify-between">
+        <ParallaxSection speed={0.18} className="home-close">
+          <section className="relative home-section">
+            <FloatingShapes variant="cta" className="field-ambient" />
+            <div className="relative home-frame home-close-content">
               <RevealSlide direction="right">
                 <div>
-                  <h2 className="mt-3 max-w-2xl font-display text-4xl leading-tight sm:text-5xl">
+                  <h2 className="home-display">
                     {t("ctaHeadline")}
                   </h2>
                 </div>
@@ -291,7 +263,7 @@ export default async function Home() {
                   <MagneticHover>
                     <Link
                       href="/register"
-                      className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-bold text-accent-foreground shadow-lg transition-all hover:bg-accent/90 glow-accent"
+                      className="field-button field-button-primary"
                     >
                       {t("ctaJoin")} <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -299,7 +271,7 @@ export default async function Home() {
                   <MagneticHover>
                     <Link
                       href="/prices"
-                      className="inline-flex h-11 items-center rounded-lg border border-primary-foreground/35 bg-primary-foreground/5 px-5 text-sm font-semibold backdrop-blur-sm transition-colors hover:bg-primary-foreground/15"
+                      className="field-button field-button-secondary"
                     >
                       {t("ctaPrices")}
                     </Link>

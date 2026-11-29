@@ -44,7 +44,6 @@ import {
   Search,
   RotateCcw,
   ArrowRight,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import {
@@ -175,32 +174,30 @@ export default function BrowseLotsPage() {
 
   return (
     <div className="space-y-6 pb-8">
+      {/* Page heading */}
+      <div className="route-mast flex flex-col gap-2 ">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+        </div>
+      </div>
+
       {/* CTA banner for visitors */}
       {!authLoading && !isAuthenticated && (
         <RevealSlide direction="down">
-          <section className="animated-gradient-border relative overflow-hidden rounded-2xl bg-card/85 p-5 sm:p-7 surface-elevated">
-            <FloatingShapes variant="ambient" />
+          <section className="market-invitation animated-gradient-border relative overflow-hidden rounded-xl border bg-card p-4 sm:p-6">
+            <FloatingShapes variant="ambient" className="opacity-30" />
             <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1.5 min-w-0">
-                <h2 className="text-lg font-bold tracking-tight sm:text-xl">
+                <h2 className="text-lg font-semibold sm:text-xl">
                   {t("ctaTitle")}
                 </h2>
                 <p className="max-w-lg text-sm text-muted-foreground">
                   {t("ctaDesc")}
                 </p>
-                <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                    {t("verifiedFarmers")}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Tag className="h-3.5 w-3.5 text-accent" />
-                    {t("fairPrices")}
-                  </span>
-                </div>
               </div>
               <MagneticHover>
-                <Button asChild size="default" className="shrink-0 glow-primary">
+                <Button asChild size="default" className="shrink-0">
                   <Link href="/register">
                     {t("getStarted")}
                     <ArrowRight className="h-4 w-4" />
@@ -212,23 +209,9 @@ export default function BrowseLotsPage() {
         </RevealSlide>
       )}
 
-      {/* Page heading */}
-      <div className="route-mast flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        {!isLoading && (
-          <div className="inline-flex items-center gap-2 self-start rounded-full border border-border/70 bg-card/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-sm">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>{t("found", { count: lots.length })}</span>
-          </div>
-        )}
-      </div>
-
       {/* Filter card */}
-      <Card className="surface-glass topographic-bg border-border/75">
-        <CardContent className="pt-5">
+      <Card className="market-filters">
+        <CardContent className="py-5">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
             <div className="space-y-1.5 lg:col-span-1">
               <Label htmlFor="flt-commodity">{t("commodity")}</Label>
@@ -367,8 +350,13 @@ export default function BrowseLotsPage() {
               <RotateCcw className="h-4 w-4" />
               {t("reset")}
             </Button>
-            <span className="ml-auto text-sm text-muted-foreground">
-              {!isLoading && t("found", { count: lots.length })}
+            <span className="ml-auto flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              {!isLoading && (
+                <>
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary/65 animate-pulse" aria-hidden="true" />
+                  <span>{t("found", { count: lots.length })}</span>
+                </>
+              )}
               {applied.state ? (
                 <span className="ml-1">
                   · {applied.state}
@@ -435,10 +423,10 @@ export default function BrowseLotsPage() {
                       <CardHeader className="pb-3">
                         <div className="flex items-start justify-between gap-3 min-w-0">
                           <div className="min-w-0 flex-1">
-                            <CardTitle className="truncate text-base group-hover:text-primary transition-colors">
+                            <CardTitle className="market-card-title group-hover:text-primary transition-colors">
                               {lot.commodity}
                             </CardTitle>
-                            <CardDescription className="mt-0.5 inline-flex items-center gap-1 text-xs truncate max-w-full">
+                            <CardDescription className="mt-0.5 inline-flex items-center gap-1 text-sm truncate max-w-full">
                               <Sprout className="h-3 w-3 shrink-0 text-primary/80" />
                               <span className="truncate">
                                 {lot.commodity}
@@ -465,7 +453,7 @@ export default function BrowseLotsPage() {
                       </CardHeader>
                       <CardContent className="space-y-3 pt-0">
                         {/* Qty + Price */}
-                        <div className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-secondary/30 px-3 py-2 text-sm">
+                        <div className="flex items-center justify-between gap-3 border-y border-border/65 py-3 text-sm">
                           <div className="flex items-center gap-1.5 text-muted-foreground">
                             <Scale className="h-3.5 w-3.5 shrink-0" />
                             <span>
@@ -478,7 +466,7 @@ export default function BrowseLotsPage() {
                           <div className="flex items-center gap-1 text-muted-foreground">
                             <Tag className="h-3.5 w-3.5 shrink-0 text-primary" />
                             <span>
-                              <span className="font-bold text-primary">
+                              <span className="text-lg font-semibold text-primary">
                                 <Counter
                                   value={Number(lot.asking_price_per_kg)}
                                   prefix="₹"

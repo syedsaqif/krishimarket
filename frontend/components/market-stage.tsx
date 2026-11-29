@@ -9,7 +9,6 @@ export function MarketStage({ children }: { children: React.ReactNode }) {
 
   if (path === "/") return <main className="story-home">{children}</main>;
 
-  // Login, sign-up, and password recovery remain completely unchanged
   const auth = /^\/(login|register|forgot-password)(\/|$)/.test(path);
   if (auth)
     return (
@@ -25,9 +24,12 @@ export function MarketStage({ children }: { children: React.ReactNode }) {
     ? "mandi"
     : "buyer";
 
+  const publicMarket = /^\/(lots|prices)(\/|$)/.test(path);
+  const stageClass = `work-stage scene-${scene}${publicMarket ? " public-market" : ""}`;
+
   if (prefersReduced) {
     return (
-      <main key={path} className={`work-stage scene-${scene}`}>
+      <main key={path} className={stageClass}>
         {children}
       </main>
     );
@@ -39,7 +41,7 @@ export function MarketStage({ children }: { children: React.ReactNode }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-      className={`work-stage scene-${scene}`}
+      className={stageClass}
     >
       {children}
     </motion.main>

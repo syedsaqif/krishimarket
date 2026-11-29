@@ -115,8 +115,8 @@ export default function LoginPage() {
     <div className="flex min-h-[calc(100vh-10rem)] items-center justify-center py-8">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-bold">
-            {step === "credentials" ? t("signIn") : otpT("title")}
+          <CardTitle>
+            <h1>{step === "credentials" ? t("signIn") : otpT("title")}</h1>
           </CardTitle>
           <CardDescription>
             {step === "credentials" ? t("loginSubtitle") : otpT("codeLabel", { phone })}

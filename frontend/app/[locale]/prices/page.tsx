@@ -31,12 +31,10 @@ import {
   TrendingUp,
   TrendingDown,
   Clock,
-  IndianRupee,
   BarChart3,
   AlertCircle,
   Loader2,
   CalendarDays,
-  ArrowRight,
   Sparkles,
   Volume2,
   Square,
@@ -275,15 +273,15 @@ function PredictionBlock({
       className="min-w-[152px] flex-1 sm:flex-initial"
     >
       <GlowCard
-        className="px-4 py-3.5 bg-card/85 backdrop-blur-md"
+        className="px-4 py-3 bg-card"
         glowColor={isUp ? "hsl(var(--primary) / 0.16)" : "hsl(var(--destructive) / 0.14)"}
       >
         <div className="flex flex-col items-start gap-1">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+          <span className="flex items-center gap-2 text-sm text-muted-foreground">
             <Icon className="h-3.5 w-3.5 text-accent" />
             {label}
           </span>
-          <span className="text-2xl font-bold tracking-tight text-foreground">
+          <span className="text-2xl font-medium tracking-tight text-foreground">
             <Counter value={price} prefix="₹" duration={1.05} />
           </span>
           <span
@@ -314,6 +312,7 @@ function PredictionBlock({
 
 export default function PriceDiscoveryPage() {
   const t = useTranslations("common");
+  const labels = useTranslations("marketPrices");
   const prefersReduced = useReducedMotion();
 
   /* ---------- filter state ---------- */
@@ -564,16 +563,12 @@ export default function PriceDiscoveryPage() {
   const recStyles =
     forecast?.recommendation === "sell_now"
       ? {
-          gradient:
-            "from-emerald-500/14 via-primary/8 to-amber-400/12",
-          badge: "bg-primary text-primary-foreground shadow-md",
+          badge: "border-primary/25 bg-primary/10 text-primary",
           label: "SELL NOW",
           icon: <TrendingUp className="h-4 w-4" />,
         }
       : {
-          gradient:
-            "from-amber-500/16 via-accent/10 to-orange-500/12",
-          badge: "bg-accent text-accent-foreground shadow-md",
+          badge: "border-border bg-secondary text-secondary-foreground",
           label: "HOLD",
           icon: <Clock className="h-4 w-4" />,
         };
@@ -582,29 +577,20 @@ export default function PriceDiscoveryPage() {
     <div className="space-y-6 pb-12">
       {/* ===== Page header ===== */}
       <div className="route-mast space-y-1.5">
-        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-3 py-1 text-xs font-medium text-primary mb-2">
-          <Sparkles className="h-3.5 w-3.5 text-accent" />
-          AI Market Intelligence
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-          <BarChart3 className="h-6 w-6 text-primary" />
-          Mandi prices
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Compare reported prices with the 7-day and 14-day forecasts.
-        </p>
+        <h1>{labels("title")}</h1>
+        <p className="text-sm text-muted-foreground">{labels("subtitle")}</p>
       </div>
 
       {/* ===== Filter row ===== */}
-      <Card className="surface-glass topographic-bg border-border/75">
+      <Card className="market-filters">
         <CardContent className="p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <div className="price-filter-grid">
             {/* Commodity */}
-            <div className="flex flex-col gap-1.5 flex-1 min-w-[180px]">
+            <div className="flex min-w-0 flex-col gap-2">
               <Label htmlFor="price-commodity">{t("commodity")}</Label>
               <Select value={commodity} onValueChange={setCommodity}>
                 <SelectTrigger id="price-commodity" className="w-full h-10 bg-card/85">
-                  <SelectValue placeholder="Select commodity" />
+                  <SelectValue placeholder={labels("selectCommodity")} />
                 </SelectTrigger>
                 <SelectContent>
                   {COMMODITIES.map((c) => (
@@ -617,7 +603,7 @@ export default function PriceDiscoveryPage() {
             </div>
 
             {/* State */}
-            <div className="flex flex-col gap-1.5 flex-1 min-w-[180px]">
+            <div className="flex min-w-0 flex-col gap-2">
               <Label htmlFor="price-state">{t("state")}</Label>
               <Select
                 value={state}
@@ -627,7 +613,7 @@ export default function PriceDiscoveryPage() {
                 }}
               >
                 <SelectTrigger id="price-state" className="w-full h-10 bg-card/85">
-                  <SelectValue placeholder="Select state" />
+                  <SelectValue placeholder={labels("selectState")} />
                 </SelectTrigger>
                 <SelectContent>
                   {INDIAN_STATES.map((s) => (
@@ -640,7 +626,7 @@ export default function PriceDiscoveryPage() {
             </div>
 
             {/* District */}
-            <div className="flex flex-col gap-1.5 flex-1 min-w-[180px]">
+            <div className="flex min-w-0 flex-col gap-2">
               <Label htmlFor="price-district">{t("district")}</Label>
               <Select
                 value={district}
@@ -650,7 +636,7 @@ export default function PriceDiscoveryPage() {
                 <SelectTrigger id="price-district" className="w-full h-10 bg-card/85">
                   <SelectValue
                     placeholder={
-                      state ? "Select district" : "Choose a state first"
+                      state ? labels("selectDistrict") : labels("chooseStateFirst")
                     }
                   />
                 </SelectTrigger>
@@ -670,10 +656,7 @@ export default function PriceDiscoveryPage() {
                 size="lg"
                 disabled={!canSearch || loading}
                 onClick={handleSearch}
-                className={cn(
-                  "h-10 gap-2 px-6 shadow-sm transition-all",
-                  canSearch && !loading && "glow-primary ring-2 ring-primary/25"
-                )}
+                className="h-10 w-full gap-2 px-6"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -687,7 +670,7 @@ export default function PriceDiscoveryPage() {
 
           {/* Quick-pick mandis */}
           <div className="flex flex-wrap items-center gap-2 border-t border-border/50 pt-3 text-xs">
-            <span className="text-muted-foreground font-medium">Popular mandis:</span>
+            <span className="text-muted-foreground font-medium">{labels("popularMandis")}</span>
             {POPULAR_MANDIS.map((preset) => {
               const active =
                 commodity === preset.commodity &&
@@ -699,7 +682,7 @@ export default function PriceDiscoveryPage() {
                   type="button"
                   onClick={() => applyPreset(preset)}
                   className={cn(
-                    "rounded-full border px-3 py-1 transition-all duration-200 hover:-translate-y-0.5",
+                    "rounded-md border px-3 py-1 transition-[color,border-color,background-color,transform] duration-200 hover:-translate-y-0.5",
                     active
                       ? "border-primary bg-primary/12 text-primary font-semibold"
                       : "border-border/70 bg-card/75 text-muted-foreground hover:border-primary/40 hover:text-foreground"
@@ -741,16 +724,13 @@ export default function PriceDiscoveryPage() {
             className="space-y-6"
           >
             {/* ---------- AI Recommendation Card ---------- */}
-            <Card className="animated-gradient-border relative overflow-hidden border-border/80 surface-elevated">
+            <Card className="market-recommendation animated-gradient-border relative overflow-hidden border-border/80">
               <div
                 aria-hidden="true"
-                className={cn(
-                  "pointer-events-none absolute inset-0 bg-gradient-to-br opacity-85 animate-gradient-shift",
-                  recStyles.gradient
-                )}
+                className="pointer-events-none absolute inset-0 animate-gradient-shift bg-gradient-to-br from-transparent to-primary/[0.06]"
                 style={{ backgroundSize: "200% 200%" }}
               />
-              <FloatingShapes variant="ambient" />
+              <FloatingShapes variant="ambient" className="opacity-25" />
 
               <div className="relative z-10">
                 <CardContent className="relative p-6 md:p-8">
@@ -767,7 +747,7 @@ export default function PriceDiscoveryPage() {
                             damping: 22,
                           }}
                           className={cn(
-                            "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold tracking-wide",
+                            "inline-flex items-center gap-2 rounded-md border px-3 py-1 text-sm font-medium",
                             recStyles.badge
                           )}
                         >
@@ -775,16 +755,16 @@ export default function PriceDiscoveryPage() {
                           {recStyles.label}
                         </motion.span>
 
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-card/85 px-3 py-1 text-[11px] font-medium text-foreground backdrop-blur-sm">
-                          <Sparkles className="h-3 w-3 text-accent animate-pulse" />
-                          AI Recommendation
+                        <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                          <span className="h-1.5 w-1.5 rounded-full bg-primary/65 animate-pulse" aria-hidden="true" />
+                          {labels("recommendation")}
                         </span>
 
                         {/* Language picker */}
                         <Select value={ttsLang} onValueChange={handleLangChange}>
                           <SelectTrigger
                             id="tts-lang-picker"
-                            className="h-8 w-auto gap-1 rounded-full border bg-card/80 px-2.5 text-xs text-muted-foreground hover:text-foreground backdrop-blur-sm"
+                            className="h-8 w-auto gap-2 rounded-md border bg-card px-2 text-sm text-muted-foreground hover:text-foreground"
                             aria-label="Select audio language"
                           >
                             <Languages className="h-3.5 w-3.5" />
@@ -804,7 +784,7 @@ export default function PriceDiscoveryPage() {
                             variant="outline"
                             size="icon"
                             className={cn(
-                              "h-8 w-8 rounded-full bg-card/80 text-muted-foreground hover:text-foreground backdrop-blur-sm transition-all",
+                              "h-8 w-8 rounded-md bg-card text-muted-foreground hover:text-foreground transition-colors",
                               isSpeaking && "border-destructive/50 ring-2 ring-destructive/20"
                             )}
                             onClick={handleSpeak}
@@ -844,11 +824,8 @@ export default function PriceDiscoveryPage() {
 
                       <div className="space-y-1">
                         <h2 className="font-display text-xl sm:text-2xl">{marketLabel}</h2>
-                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                          <IndianRupee className="h-3 w-3" />
-                          Current Modal Price
-                        </p>
-                        <p className="forecast-quote text-4xl sm:text-5xl font-extrabold tracking-tight">
+                        <p className="text-sm text-muted-foreground">{labels("currentPrice")}</p>
+                        <p className="forecast-quote text-4xl font-medium tracking-tight sm:text-5xl">
                           <Counter value={forecast.current_price} prefix="₹" duration={1.1} />
                           <span className="ml-1.5 text-base font-normal text-muted-foreground">
                             {t("perQuintal")}
@@ -860,7 +837,7 @@ export default function PriceDiscoveryPage() {
                         initial={prefersReduced ? false : { opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2, duration: 0.45 }}
-                        className="max-w-lg text-sm leading-relaxed text-muted-foreground bg-card/55 rounded-lg border border-border/50 px-3.5 py-2.5 backdrop-blur-sm"
+                        className="max-w-lg border-t border-border/70 pt-3 text-sm leading-relaxed text-muted-foreground"
                       >
                         {forecast.reason}
                       </motion.p>
@@ -869,7 +846,7 @@ export default function PriceDiscoveryPage() {
                     {/* Right — prediction stat blocks */}
                     <div className="flex gap-3 flex-wrap sm:flex-nowrap">
                       <PredictionBlock
-                        label="7-Day Forecast"
+                        label={labels("sevenDay")}
                         price={forecast.predicted_price_7d}
                         delta={
                           ((forecast.predicted_price_7d -
@@ -881,7 +858,7 @@ export default function PriceDiscoveryPage() {
                         delay={0.12}
                       />
                       <PredictionBlock
-                        label="14-Day Forecast"
+                        label={labels("fourteenDay")}
                         price={forecast.predicted_price_14d}
                         delta={
                           ((forecast.predicted_price_14d -
@@ -903,12 +880,12 @@ export default function PriceDiscoveryPage() {
               <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border/50 bg-card/60">
                 <CardTitle className="flex items-center gap-2 text-base">
                   <BarChart3 className="h-4 w-4 text-primary" />
-                  Price Trend &amp; Forecast
+                  {labels("trend")}
                 </CardTitle>
                 <div className="flex items-center gap-4 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <span className="inline-block h-2.5 w-6 rounded-full bg-[hsl(var(--chart-1))]" />
-                    Actual
+                    {labels("reported")}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span
@@ -918,11 +895,12 @@ export default function PriceDiscoveryPage() {
                           "repeating-linear-gradient(90deg, hsl(var(--chart-2)) 0 5px, transparent 5px 9px)",
                       }}
                     />
-                    Predicted
+                    {labels("forecast")}
                   </span>
                 </div>
               </CardHeader>
               <CardContent className="pt-6">
+                <p className="mb-2 text-sm text-muted-foreground">{labels("units")}</p>
                 <div className="h-80 w-full min-w-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart
@@ -956,26 +934,17 @@ export default function PriceDiscoveryPage() {
                       />
                       <XAxis
                         dataKey="date"
-                        tick={{ fontSize: 11 }}
-                        className="fill-muted-foreground"
+                        tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
                         tickLine={false}
                         axisLine={false}
                       />
                       <YAxis
-                        tick={{ fontSize: 11 }}
-                        className="fill-muted-foreground"
+                        tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
                         tickLine={false}
                         axisLine={false}
                         tickFormatter={(v: number) =>
                           `₹${v.toLocaleString("en-IN")}`
                         }
-                        label={{
-                          value: `₹${t("perQuintal")}`,
-                          angle: -90,
-                          position: "insideLeft",
-                          offset: -4,
-                          className: "fill-muted-foreground text-[11px]",
-                        }}
                       />
                       <Tooltip
                         content={<ChartTooltip />}
@@ -1040,32 +1009,18 @@ export default function PriceDiscoveryPage() {
 
       {/* ===== No search yet ===== */}
       {!loading && !error && !forecast && !searched && (
-        <Card className="forecast-start relative overflow-hidden border-border/75 topographic-bg">
-          <FloatingShapes variant="ambient" />
-          <CardContent className="relative z-10 flex flex-col items-center justify-center py-20 px-6 text-center">
+        <Card className="relative overflow-hidden border-border/75">
+          <FloatingShapes variant="ambient" className="opacity-25" />
+          <CardContent className="relative z-10 flex flex-col items-start px-6 py-8">
             <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/12 text-primary ring-1 ring-primary/20 animate-float">
               <BarChart3 className="h-8 w-8" />
             </div>
             <h3 className="text-xl font-semibold tracking-tight">
-              Choose a market
+              {labels("chooseMarket")}
             </h3>
-            <p className="mt-2 max-w-sm text-sm text-muted-foreground leading-relaxed">
-              Select a commodity, state, and district above, then click{" "}
-              <strong>Search</strong> to view recent mandi prices and get an AI
-              price forecast.
+            <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+              {labels("chooseMarketHelp")}
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
-              <span className="rounded-full border border-border/70 bg-card/80 px-3 py-1">Commodity</span>
-              <ArrowRight className="h-3 w-3" />
-              <span className="rounded-full border border-border/70 bg-card/80 px-3 py-1">State</span>
-              <ArrowRight className="h-3 w-3" />
-              <span className="rounded-full border border-border/70 bg-card/80 px-3 py-1">District</span>
-              <ArrowRight className="h-3 w-3" />
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 text-primary px-3 py-1 font-medium">
-                <Sparkles className="h-3 w-3 text-accent" />
-                AI Insights
-              </span>
-            </div>
           </CardContent>
         </Card>
       )}
