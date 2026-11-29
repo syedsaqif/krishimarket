@@ -13,7 +13,6 @@ export default async function Home() {
     <div>
       <div className="field-opening">
         <div className="field-landscape" aria-hidden="true" />
-        <div className="field-foreground" aria-hidden="true" />
         <section className="field-scene">
           <div className="field-copy">
               <h1 className="harvest-title">
