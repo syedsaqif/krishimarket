@@ -13,13 +13,26 @@ from app.models import User
 
 load_dotenv()
 
-_environment = os.getenv("ENVIRONMENT", "development").strip().lower()
-SECRET_KEY = os.getenv("SECRET_KEY")
-if os.getenv("RENDER") or _environment == "production":
-    if not SECRET_KEY or SECRET_KEY == "dev-secret-key-change-me":
+_DEVELOPMENT_KEY = "dev-secret-key-change-me"
+
+
+def _signing_key() -> str:
+    configured = os.getenv("SECRET_KEY", "")
+    if configured.strip() and configured.strip() != _DEVELOPMENT_KEY:
+        return configured
+
+    if os.getenv("RENDER"):
+        generated = os.getenv("KRISHIMARKET_SIGNING_KEY", "")
+        if len(generated.strip()) >= 32:
+            return generated
+        raise RuntimeError("A private SECRET_KEY or Blueprint-generated KRISHIMARKET_SIGNING_KEY is required")
+
+    if os.getenv("ENVIRONMENT", "development").strip().lower() == "production":
         raise RuntimeError("A private SECRET_KEY must be configured for hosted deployments")
-elif not SECRET_KEY:
-    SECRET_KEY = "dev-secret-key-change-me"
+    return _DEVELOPMENT_KEY
+
+
+SECRET_KEY = _signing_key()
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 12  # 12 hours
 REFRESH_TOKEN_EXPIRE_DAYS = 30

@@ -15,7 +15,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker
 
-from app.auth import create_access_token
+from app.auth import _signing_key, create_access_token
 from app.database import Base, get_db
 from app.main import app
 from app.models import Lot, LotStatus, Offer, OfferStatus, PriceRecord, Transaction, User, UserRole
@@ -165,3 +165,18 @@ class MarketplaceAuditTests(unittest.TestCase):
         response = self.client.get("/lots")
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json(), {"detail": "Database temporarily unavailable. Please try again."})
+
+    def test_render_signing_key_preserves_private_keys_and_rejects_dev_default(self):
+        blueprint_key = "local-blueprint-test-key-for-hosted-mode"
+        with patch.dict(os.environ, {
+            "RENDER": "true",
+            "SECRET_KEY": "dev-secret-key-change-me",
+            "KRISHIMARKET_SIGNING_KEY": blueprint_key,
+        }):
+            self.assertEqual(_signing_key(), blueprint_key)
+            os.environ["SECRET_KEY"] = "existing-private-key-for-local-test"
+            self.assertEqual(_signing_key(), os.environ["SECRET_KEY"])
+            os.environ["SECRET_KEY"] = ""
+            os.environ["KRISHIMARKET_SIGNING_KEY"] = ""
+            with self.assertRaises(RuntimeError):
+                _signing_key()
