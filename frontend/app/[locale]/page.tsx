@@ -161,7 +161,7 @@ export default async function Home() {
                             src={`/onion-${role}.webp`}
                             alt={farmer ? t("farmerPhotoAlt") : t("buyerPhotoAlt")}
                             fill
-                            sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1264px) 48vw, 588px"
+                            unoptimized
                           />
                         </div>
                         <div className="people-copy">
