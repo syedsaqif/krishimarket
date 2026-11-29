@@ -24,9 +24,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
+import { GlowCard, RevealItem, ScrollReveal, Shimmer, SmoothTabs } from "@/components/motion";
 
 interface DisputeRow {
   id: number;
@@ -90,33 +90,34 @@ function AdminDisputesInner() {
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {(["open", "resolved", ""] as Filter[]).map((f) => (
-          <Button
-            key={f || "all"}
-            variant={filter === f ? "default" : "outline"}
-            size="sm"
-            onClick={() => setFilter(f)}
-          >
-            {f === "" ? t("all") : f === "open" ? t("open") : t("resolved")}
-          </Button>
-        ))}
-      </div>
+      <SmoothTabs
+        layoutId="admin-disputes-tabs"
+        value={filter}
+        onChange={setFilter}
+        tabs={[
+          { key: "open", label: t("open") },
+          { key: "resolved", label: t("resolved") },
+          { key: "", label: t("all") },
+        ]}
+      />
 
       {loading ? (
-        <div className="flex justify-center py-10">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <div className="space-y-3">
+          <Shimmer className="h-32 w-full rounded-xl" />
+          <Shimmer className="h-32 w-full rounded-xl" />
         </div>
       ) : rows.length === 0 ? (
-        <Card>
+        <Card className="border-dashed">
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             {t("empty")}
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <ScrollReveal stagger={0.05} className="space-y-4">
           {rows.map((row) => (
-            <Card key={row.id}>
+            <RevealItem key={row.id}>
+              <GlowCard className="surface-elevated">
+                <Card className="border-0 bg-transparent shadow-none">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -190,9 +191,11 @@ function AdminDisputesInner() {
                   </Dialog>
                 ) : null}
               </CardContent>
-            </Card>
+                </Card>
+              </GlowCard>
+            </RevealItem>
           ))}
-        </div>
+        </ScrollReveal>
       )}
 
       <p className="text-center text-xs text-muted-foreground">

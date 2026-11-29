@@ -35,10 +35,10 @@ import {
   AlertTriangle,
   User,
   ShieldCheck,
-  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
+import { GlowCard, RevealItem, ScrollReveal, Shimmer, SmoothTabs } from "@/components/motion";
 
 // ── Types ────────────────────────────────────────────────────────────
 
@@ -187,44 +187,15 @@ function AdminPanelInner() {
       </div>
 
       {/* Tab Bar */}
-      <div className="flex gap-1 rounded-lg border bg-muted/40 p-1">
-        <button
-          type="button"
-          id="admin-tab-buyers"
-          onClick={() => setTab("buyers")}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-all ${
-            tab === "buyers"
-              ? "bg-white shadow-sm text-emerald-700 dark:bg-card"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Users className="h-4 w-4" />
-          Verify Buyers
-          {buyers.length > 0 && tab !== "buyers" && (
-            <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
-              {buyers.length}
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          id="admin-tab-disputes"
-          onClick={() => setTab("disputes")}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-all ${
-            tab === "disputes"
-              ? "bg-white shadow-sm text-emerald-700 dark:bg-card"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <AlertTriangle className="h-4 w-4" />
-          Disputes
-          {disputes.length > 0 && tab !== "disputes" && (
-            <span className="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
-              {disputes.length}
-            </span>
-          )}
-        </button>
-      </div>
+      <SmoothTabs
+        layoutId="admin-main-tabs"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { key: "buyers", label: "Verify Buyers", count: buyers.length },
+          { key: "disputes", label: "Disputes", count: disputes.length },
+        ]}
+      />
 
       {/* ── Tab: Verify Buyers ───────────────────────────── */}
       {tab === "buyers" && (
@@ -248,13 +219,14 @@ function AdminPanelInner() {
           </div>
 
           {buyersLoading ? (
-            <div className="flex justify-center py-12">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <div className="space-y-3">
+              <Shimmer className="h-20 w-full rounded-xl" />
+              <Shimmer className="h-20 w-full rounded-xl" />
             </div>
           ) : buyers.length === 0 ? (
-            <Card>
+            <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-                <BadgeCheck className="mb-3 h-12 w-12 text-emerald-400" />
+                <BadgeCheck className="mb-3 h-12 w-12 text-emerald-400 animate-float" />
                 <h3 className="text-base font-semibold">All buyers verified</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
                   No pending verification requests at the moment.
@@ -262,49 +234,53 @@ function AdminPanelInner() {
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-3">
+            <ScrollReveal stagger={0.05} className="space-y-3">
               {buyers.map((buyer) => (
-                <Card key={buyer.id}>
-                  <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
-                        <User className="h-5 w-5 text-muted-foreground" />
-                      </div>
-                      <div>
-                        <p className="font-medium leading-tight">{buyer.name}</p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          {buyer.email ?? "—"}
-                          {buyer.phone ? ` · ${buyer.phone}` : ""}
-                          {" · "}ID #{buyer.id}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Badge
-                        variant="secondary"
-                        className="bg-amber-100 text-amber-800 hover:bg-amber-100"
-                      >
-                        Unverified
-                      </Badge>
-                      <Button
-                        id={`verify-buyer-${buyer.id}`}
-                        size="sm"
-                        className="bg-emerald-600 hover:bg-emerald-700"
-                        disabled={verifyingId === buyer.id}
-                        onClick={() => handleVerify(buyer.id)}
-                      >
-                        {verifyingId === buyer.id ? (
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                          <BadgeCheck className="mr-2 h-4 w-4" />
-                        )}
-                        Verify
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                <RevealItem key={buyer.id}>
+                  <GlowCard className="surface-elevated">
+                    <Card className="border-0 bg-transparent shadow-none">
+                      <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+                            <User className="h-5 w-5 text-muted-foreground" />
+                          </div>
+                          <div>
+                            <p className="font-medium leading-tight">{buyer.name}</p>
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {buyer.email ?? "—"}
+                              {buyer.phone ? ` · ${buyer.phone}` : ""}
+                              {" · "}ID #{buyer.id}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Badge
+                            variant="secondary"
+                            className="bg-amber-100 text-amber-800 hover:bg-amber-100"
+                          >
+                            Unverified
+                          </Badge>
+                          <Button
+                            id={`verify-buyer-${buyer.id}`}
+                            size="sm"
+                            className="bg-emerald-600 hover:bg-emerald-700"
+                            disabled={verifyingId === buyer.id}
+                            onClick={() => handleVerify(buyer.id)}
+                          >
+                            {verifyingId === buyer.id ? (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                              <BadgeCheck className="mr-2 h-4 w-4" />
+                            )}
+                            Verify
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </GlowCard>
+                </RevealItem>
               ))}
-            </div>
+            </ScrollReveal>
           )}
         </section>
       )}
@@ -331,11 +307,12 @@ function AdminPanelInner() {
           </div>
 
           {disputesLoading ? (
-            <div className="flex justify-center py-12">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <div className="space-y-3">
+              <Shimmer className="h-32 w-full rounded-xl" />
+              <Shimmer className="h-32 w-full rounded-xl" />
             </div>
           ) : disputes.length === 0 ? (
-            <Card>
+            <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-16 text-center">
                 <AlertTriangle className="mb-3 h-12 w-12 text-slate-300" />
                 <h3 className="text-base font-semibold">No open disputes</h3>
@@ -345,130 +322,131 @@ function AdminPanelInner() {
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-4">
+            <ScrollReveal stagger={0.05} className="space-y-4">
               {disputes.map((dispute) => (
-                <Card
-                  key={dispute.id}
-                  className="border-l-4 border-l-red-400"
-                >
-                  <CardHeader className="pb-2">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <CardTitle className="text-base">
-                          Dispute #{dispute.id}
-                        </CardTitle>
-                        <CardDescription className="mt-0.5 text-xs">
-                          Transaction #{dispute.transaction_id} · Raised by
-                          User #{dispute.raised_by_id}
-                        </CardDescription>
-                      </div>
-                      <Badge
-                        variant="secondary"
-                        className={
-                          dispute.status === "open"
-                            ? "bg-red-100 text-red-700 hover:bg-red-100"
-                            : "bg-emerald-100 text-emerald-800 hover:bg-emerald-100"
-                        }
-                      >
-                        {dispute.status === "open" ? "Open" : "Resolved"}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3 pt-0">
-                    <p className="text-sm">
-                      <span className="font-medium">Reason: </span>
-                      {dispute.reason}
-                    </p>
-                    {dispute.status === "open" && (
-                      <Dialog
-                        open={activeDisputeId === dispute.id}
-                        onOpenChange={(open) => {
-                          setActiveDisputeId(open ? dispute.id : null);
-                          if (!open) setResolveNotes("");
-                        }}
-                      >
-                        <DialogTrigger asChild>
-                          <Button
-                            id={`resolve-dispute-${dispute.id}`}
-                            size="sm"
-                            className="bg-emerald-600 hover:bg-emerald-700"
-                          >
-                            Resolve Dispute
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="sm:max-w-md">
-                          <DialogHeader>
-                            <DialogTitle>
-                              Resolve Dispute #{dispute.id}
-                            </DialogTitle>
-                          </DialogHeader>
-                          <div className="space-y-4 py-2">
-                            <div className="rounded-md bg-muted/60 p-3 text-sm">
-                              <span className="font-medium">Transaction #</span>
-                              {dispute.transaction_id}
-                              <br />
-                              <span className="font-medium">Reason: </span>
-                              {dispute.reason}
-                            </div>
-                            <div className="space-y-2">
-                              <Label htmlFor={`outcome-${dispute.id}`}>
-                                Outcome
-                              </Label>
-                              <Select
-                                value={resolveOutcome}
-                                onValueChange={(v) =>
-                                  setResolveOutcome(v as DisputeOutcome)
-                                }
-                              >
-                                <SelectTrigger id={`outcome-${dispute.id}`}>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {(
-                                    Object.entries(OUTCOME_LABELS) as [
-                                      DisputeOutcome,
-                                      string
-                                    ][]
-                                  ).map(([val, label]) => (
-                                    <SelectItem key={val} value={val}>
-                                      {label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                            <div className="space-y-2">
-                              <Label htmlFor={`notes-${dispute.id}`}>
-                                Resolution Notes
-                              </Label>
-                              <Textarea
-                                id={`notes-${dispute.id}`}
-                                value={resolveNotes}
-                                onChange={(e) =>
-                                  setResolveNotes(e.target.value)
-                                }
-                                placeholder="Describe the resolution in detail (min 5 chars)…"
-                                rows={4}
-                              />
-                            </div>
+                <RevealItem key={dispute.id}>
+                  <GlowCard className="surface-elevated">
+                    <Card className="border-0 bg-transparent shadow-none border-l-4 border-l-red-400">
+                      <CardHeader className="pb-2">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <CardTitle className="text-base">
+                              Dispute #{dispute.id}
+                            </CardTitle>
+                            <CardDescription className="mt-0.5 text-xs">
+                              Transaction #{dispute.transaction_id} · Raised by
+                              User #{dispute.raised_by_id}
+                            </CardDescription>
                           </div>
-                          <DialogFooter>
-                            <Button
-                              id={`confirm-resolve-${dispute.id}`}
-                              onClick={handleResolve}
-                              disabled={resolveNotes.trim().length < 5}
-                              className="bg-emerald-600 hover:bg-emerald-700"
-                            >
-                              Confirm Resolution
-                            </Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
-                    )}
-                  </CardContent>
-                </Card>
+                          <Badge
+                            variant="secondary"
+                            className={
+                              dispute.status === "open"
+                                ? "bg-red-100 text-red-700 hover:bg-red-100"
+                                : "bg-emerald-100 text-emerald-800 hover:bg-emerald-100"
+                            }
+                          >
+                            {dispute.status === "open" ? "Open" : "Resolved"}
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-3 pt-0">
+                        <p className="text-sm">
+                          <span className="font-medium">Reason: </span>
+                          {dispute.reason}
+                        </p>
+                        {dispute.status === "open" && (
+                          <Dialog
+                            open={activeDisputeId === dispute.id}
+                            onOpenChange={(open) => {
+                              setActiveDisputeId(open ? dispute.id : null);
+                              if (!open) setResolveNotes("");
+                            }}
+                          >
+                            <DialogTrigger asChild>
+                              <Button
+                                id={`resolve-dispute-${dispute.id}`}
+                                size="sm"
+                                className="bg-emerald-600 hover:bg-emerald-700"
+                              >
+                                Resolve Dispute
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-md">
+                              <DialogHeader>
+                                <DialogTitle>
+                                  Resolve Dispute #{dispute.id}
+                                </DialogTitle>
+                              </DialogHeader>
+                              <div className="space-y-4 py-2">
+                                <div className="rounded-md bg-muted/60 p-3 text-sm">
+                                  <span className="font-medium">Transaction #</span>
+                                  {dispute.transaction_id}
+                                  <br />
+                                  <span className="font-medium">Reason: </span>
+                                  {dispute.reason}
+                                </div>
+                                <div className="space-y-2">
+                                  <Label htmlFor={`outcome-${dispute.id}`}>
+                                    Outcome
+                                  </Label>
+                                  <Select
+                                    value={resolveOutcome}
+                                    onValueChange={(v) =>
+                                      setResolveOutcome(v as DisputeOutcome)
+                                    }
+                                  >
+                                    <SelectTrigger id={`outcome-${dispute.id}`}>
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {(
+                                        Object.entries(OUTCOME_LABELS) as [
+                                          DisputeOutcome,
+                                          string
+                                        ][]
+                                      ).map(([val, label]) => (
+                                        <SelectItem key={val} value={val}>
+                                          {label}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <div className="space-y-2">
+                                  <Label htmlFor={`notes-${dispute.id}`}>
+                                    Resolution Notes
+                                  </Label>
+                                  <Textarea
+                                    id={`notes-${dispute.id}`}
+                                    value={resolveNotes}
+                                    onChange={(e) =>
+                                      setResolveNotes(e.target.value)
+                                    }
+                                    placeholder="Describe the resolution in detail (min 5 chars)…"
+                                    rows={4}
+                                  />
+                                </div>
+                              </div>
+                              <DialogFooter>
+                                <Button
+                                  id={`confirm-resolve-${dispute.id}`}
+                                  onClick={handleResolve}
+                                  disabled={resolveNotes.trim().length < 5}
+                                  className="bg-emerald-600 hover:bg-emerald-700"
+                                >
+                                  Confirm Resolution
+                                </Button>
+                              </DialogFooter>
+                            </DialogContent>
+                          </Dialog>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </GlowCard>
+                </RevealItem>
               ))}
-            </div>
+            </ScrollReveal>
           )}
         </section>
       )}

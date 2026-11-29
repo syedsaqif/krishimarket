@@ -8,9 +8,17 @@ import { apiFetch } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { StarRating } from "@/components/star-rating";
-import { Loader2, BadgeCheck, ShieldOff, User as UserIcon } from "lucide-react";
+import { BadgeCheck, ShieldOff, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
+import {
+  Counter,
+  GlowCard,
+  RevealItem,
+  RevealSlide,
+  ScrollReveal,
+  Shimmer,
+} from "@/components/motion";
 
 interface PublicRating {
   id: number;
@@ -80,8 +88,9 @@ export default function ProfilePage() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-10">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <div className="space-y-4">
+          <Shimmer className="h-28 w-full rounded-xl" />
+          <Shimmer className="h-32 w-full rounded-xl" />
         </div>
       ) : !summary ? (
         <Card>
@@ -90,98 +99,125 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
       ) : (
-        <>
+        <ScrollReveal stagger={0.08} className="space-y-6">
           {isSelf && (
-            <Card>
-              <CardContent className="flex items-center gap-2 py-4">
-                {user?.is_verified_buyer || user?.is_verified_farmer ? (
-                  <>
-                    <BadgeCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-                    <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
-                      {user?.role === "buyer" ? t("verifiedBuyer") : t("verifiedSeller")}
-                    </Badge>
-                  </>
-                ) : (
-                  <>
-                    <ShieldOff className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                    <span className="text-sm text-muted-foreground">{t("notVerified")}</span>
-                  </>
-                )}
-              </CardContent>
-            </Card>
+            <RevealItem>
+              <GlowCard className="surface-elevated">
+                <Card className="border-0 bg-transparent shadow-none">
+                  <CardContent className="flex items-center gap-2 py-4">
+                    {user?.is_verified_buyer || user?.is_verified_farmer ? (
+                      <>
+                        <BadgeCheck className="h-5 w-5 text-primary" aria-hidden="true" />
+                        <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
+                          {user?.role === "buyer" ? t("verifiedBuyer") : t("verifiedSeller")}
+                        </Badge>
+                      </>
+                    ) : (
+                      <>
+                        <ShieldOff className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                        <span className="text-sm text-muted-foreground">{t("notVerified")}</span>
+                      </>
+                    )}
+                  </CardContent>
+                </Card>
+              </GlowCard>
+            </RevealItem>
           )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">{t("avgRating")}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {summary.total_ratings > 0 ? (
-                <>
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl font-bold">
-                      {summary.average_rating?.toFixed(1) ?? "—"}
-                    </span>
-                    <div>
-                      <StarRating
-                        value={summary.average_rating ?? 0}
-                        size="md"
-                      />
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t("ratingsCount", { count: summary.total_ratings })}
-                      </p>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">{t("noRatings")}</p>
-              )}
-            </CardContent>
-          </Card>
+          <RevealItem>
+            <GlowCard className="surface-elevated">
+              <Card className="border-0 bg-transparent shadow-none">
+                <CardHeader>
+                  <CardTitle className="text-lg">{t("avgRating")}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  {summary.total_ratings > 0 ? (
+                    <>
+                      <div className="flex items-center gap-3">
+                        <span className="text-3xl font-bold">
+                          {summary.average_rating != null ? (
+                            <Counter value={summary.average_rating} decimals={1} duration={0.9} />
+                          ) : (
+                            "—"
+                          )}
+                        </span>
+                        <div>
+                          <StarRating
+                            value={summary.average_rating ?? 0}
+                            size="md"
+                          />
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {t("ratingsCount", { count: summary.total_ratings })}
+                          </p>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{t("noRatings")}</p>
+                  )}
+                </CardContent>
+              </Card>
+            </GlowCard>
+          </RevealItem>
 
           {disputes ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">{t("disputeSummary")}</CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-2 text-sm sm:grid-cols-3">
-                <div>
-                  <p className="text-muted-foreground">{t("totalDisputes")}</p>
-                  <p className="text-xl font-semibold">{disputes.total_disputes}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">{t("resolved")}</p>
-                  <p className="text-xl font-semibold">{disputes.resolved_count}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">{t("open")}</p>
-                  <p className="text-xl font-semibold">
-                    {Math.max(0, disputes.total_disputes - disputes.resolved_count)}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            <RevealItem>
+              <GlowCard className="surface-elevated">
+                <Card className="border-0 bg-transparent shadow-none">
+                  <CardHeader>
+                    <CardTitle className="text-lg">{t("disputeSummary")}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid gap-2 text-sm sm:grid-cols-3">
+                    <div>
+                      <p className="text-muted-foreground">{t("totalDisputes")}</p>
+                      <p className="text-xl font-semibold">
+                        <Counter value={disputes.total_disputes} duration={0.75} />
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">{t("resolved")}</p>
+                      <p className="text-xl font-semibold text-primary">
+                        <Counter value={disputes.resolved_count} duration={0.8} />
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">{t("open")}</p>
+                      <p className="text-xl font-semibold">
+                        <Counter
+                          value={Math.max(0, disputes.total_disputes - disputes.resolved_count)}
+                          duration={0.85}
+                        />
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </GlowCard>
+            </RevealItem>
           ) : null}
 
           {summary.total_ratings > 0 && (
             <div className="space-y-3">
               <h2 className="text-lg font-semibold">{t("comments")}</h2>
               {summary.ratings.map((r) => (
-                <Card key={r.id}>
-                  <CardContent className="space-y-2 py-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <StarRating value={r.rating_value} size="sm" />
-                      <span className="text-sm text-muted-foreground">
-                        {r.rater_name ?? `#${id}`}
-                      </span>
-                    </div>
-                    {r.comment && <p className="text-sm text-muted-foreground">{r.comment}</p>}
-                  </CardContent>
-                </Card>
+                <RevealSlide key={r.id} direction="up">
+                  <GlowCard className="surface-elevated">
+                    <Card className="border-0 bg-transparent shadow-none">
+                      <CardContent className="space-y-2 py-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <StarRating value={r.rating_value} size="sm" />
+                          <span className="text-sm text-muted-foreground">
+                            {r.rater_name ?? `#${id}`}
+                          </span>
+                        </div>
+                        {r.comment && <p className="text-sm text-muted-foreground">{r.comment}</p>}
+                      </CardContent>
+                    </Card>
+                  </GlowCard>
+                </RevealSlide>
               ))}
             </div>
           )}
-        </>
+        </ScrollReveal>
       )}
     </div>
   );

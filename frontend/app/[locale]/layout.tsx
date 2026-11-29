@@ -15,6 +15,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { MarketStage } from "@/components/market-stage";
+import { GrainOverlay } from "@/components/motion/grain-overlay";
 import "./globals.css";
 import "./cinema.css";
 
@@ -130,6 +131,7 @@ export default async function LocaleLayout({
         <ThemeProvider>
           <AuthProvider>
             <NextIntlClientProvider locale={locale} messages={messages}>
+              <GrainOverlay />
               <Navbar />
               <MarketStage>{children}</MarketStage>
               <Footer />

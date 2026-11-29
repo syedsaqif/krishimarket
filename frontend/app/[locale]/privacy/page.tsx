@@ -1,6 +1,7 @@
 import { Shield, FileText, ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
+import { RevealSlide } from "@/components/motion";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -36,7 +37,8 @@ export default function PrivacyPolicyPage() {
       </div>
 
       {/* Content */}
-      <div className="prose prose-sm prose-gray max-w-none space-y-6 text-muted-foreground [&_h2]:text-foreground [&_h3]:text-foreground [&_strong]:text-foreground">
+      <RevealSlide direction="up">
+        <div className="prose prose-sm prose-gray max-w-none space-y-6 text-muted-foreground [&_h2]:text-foreground [&_h3]:text-foreground [&_strong]:text-foreground [&>section]:surface-elevated [&>section]:transition-colors [&>section:hover]:border-primary/35">
         <section className="rounded-xl border bg-card p-6 space-y-4">
           <h2 className="text-lg font-semibold">1. Introduction</h2>
           <p>
@@ -221,7 +223,8 @@ export default function PrivacyPolicyPage() {
             <strong>Address:</strong> KrishiMarket Team, India
           </p>
         </section>
-      </div>
+        </div>
+      </RevealSlide>
 
       {/* Footer link */}
       <div className="border-t pt-6 text-center">

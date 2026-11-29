@@ -20,6 +20,7 @@ import {
   Info,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Shimmer } from "@/components/motion";
 
 interface Props {
   lotId: number | string;
@@ -99,9 +100,12 @@ export function DeliveryOptionsPicker({
     <div className={`space-y-4 ${className}`}>
       {/* ── 1. Recommendation Highlight Card ──────────────────────── */}
       {isLoading ? (
-        <div className="flex items-center justify-center gap-2.5 rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
-          <span>Analyzing logistics route and best fulfillment method…</span>
+        <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-4">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
+            <span>Analyzing logistics route and best fulfillment method…</span>
+          </div>
+          <Shimmer className="h-14 w-full rounded-lg" />
         </div>
       ) : error ? (
         <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-300">
@@ -122,9 +126,9 @@ export function DeliveryOptionsPicker({
               onSelectMethod(recommendation.method);
             }
           }}
-          className={`relative cursor-pointer rounded-lg border-2 p-4 transition-all ${
+          className={`relative cursor-pointer rounded-xl border-2 p-4 transition-all duration-200 hover:-translate-y-0.5 ${
             selectedMethod === recommendation.method
-              ? "border-emerald-600 bg-emerald-50/50 shadow-sm ring-1 ring-emerald-500/30 dark:border-emerald-500 dark:bg-emerald-950/30"
+              ? "animated-gradient-border border-emerald-600 bg-emerald-50/60 shadow-md ring-1 ring-emerald-500/30 dark:border-emerald-500 dark:bg-emerald-950/35"
               : "border-border bg-card hover:border-emerald-500/50 hover:bg-slate-50 dark:hover:bg-slate-900/50"
           }`}
         >

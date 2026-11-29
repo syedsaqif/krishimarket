@@ -54,6 +54,14 @@ import {
   PackageCheck,
 } from "lucide-react";
 import { VerifiedBadge } from "@/components/verified-badge";
+import {
+  Counter,
+  GlowCard,
+  RevealItem,
+  ScrollReveal,
+  Shimmer,
+  SmoothTabs,
+} from "@/components/motion";
 
 type Filter = "all" | PaymentStatus;
 
@@ -324,89 +332,88 @@ function TransactionsInner() {
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="pb-3">
-            <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
-              <Receipt className="h-3.5 w-3.5" />
-              {t("totalDeals")}
-            </CardDescription>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">{counts.all}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="pb-3">
-            <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
-              <Banknote className="h-3.5 w-3.5" />
-              {t("totalValue")}
-            </CardDescription>
-            <CardTitle className="text-2xl sm:text-3xl font-bold truncate">
-              {formatINR(counts.volume)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="pb-3">
-            <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
-              {t("pendingPayment")}
-            </CardDescription>
-            <CardTitle className="text-2xl sm:text-3xl font-bold text-accent">
-              {counts.pending}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="pb-3">
-            <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
-              {t("completed")}
-            </CardDescription>
-            <CardTitle className="text-2xl sm:text-3xl font-bold text-primary">
-              {counts.paid}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
+      <ScrollReveal stagger={0.06} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <RevealItem>
+          <GlowCard className="surface-elevated">
+            <Card className="flex flex-col justify-between border-0 bg-transparent shadow-none">
+              <CardHeader className="pb-3">
+                <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
+                  <Receipt className="h-3.5 w-3.5" />
+                  {t("totalDeals")}
+                </CardDescription>
+                <CardTitle className="text-2xl sm:text-3xl font-bold">
+                  <Counter value={counts.all} duration={0.7} />
+                </CardTitle>
+              </CardHeader>
+            </Card>
+          </GlowCard>
+        </RevealItem>
+        <RevealItem>
+          <GlowCard className="surface-elevated">
+            <Card className="flex flex-col justify-between border-0 bg-transparent shadow-none">
+              <CardHeader className="pb-3">
+                <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
+                  <Banknote className="h-3.5 w-3.5" />
+                  {t("totalValue")}
+                </CardDescription>
+                <CardTitle className="text-2xl sm:text-3xl font-bold truncate">
+                  <Counter value={counts.volume} prefix="₹" duration={1.0} />
+                </CardTitle>
+              </CardHeader>
+            </Card>
+          </GlowCard>
+        </RevealItem>
+        <RevealItem>
+          <GlowCard className="surface-elevated" glowColor="hsl(var(--accent) / 0.14)">
+            <Card className="flex flex-col justify-between border-0 bg-transparent shadow-none">
+              <CardHeader className="pb-3">
+                <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
+                  {t("pendingPayment")}
+                </CardDescription>
+                <CardTitle className="text-2xl sm:text-3xl font-bold text-accent">
+                  <Counter value={counts.pending} duration={0.75} />
+                </CardTitle>
+              </CardHeader>
+            </Card>
+          </GlowCard>
+        </RevealItem>
+        <RevealItem>
+          <GlowCard className="surface-elevated">
+            <Card className="flex flex-col justify-between border-0 bg-transparent shadow-none">
+              <CardHeader className="pb-3">
+                <CardDescription className="flex items-center gap-1.5 text-xs font-medium">
+                  {t("completed")}
+                </CardDescription>
+                <CardTitle className="text-2xl sm:text-3xl font-bold text-primary">
+                  <Counter value={counts.paid} duration={0.8} />
+                </CardTitle>
+              </CardHeader>
+            </Card>
+          </GlowCard>
+        </RevealItem>
+      </ScrollReveal>
 
-      <div className="flex gap-1 border-b border-border/50 overflow-x-auto scrollbar-hide">
-        {FILTER_TABS.map((tab) => {
-          const active = filter === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setFilter(tab.key)}
-              className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
-                active
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {tabLabel(tab.key)}
-              <span
-                className={`ml-2 rounded-full px-1.5 py-0.5 text-xs ${
-                  active
-                    ? "bg-primary/15 text-primary"
-                    : "bg-muted text-muted-foreground"
-                }`}
-              >
-                {counts[tab.key]}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <SmoothTabs
+        layoutId="tx-filter-tabs"
+        value={filter}
+        onChange={setFilter}
+        tabs={FILTER_TABS.map((tab) => ({
+          key: tab.key,
+          label: tabLabel(tab.key),
+          count: counts[tab.key],
+        }))}
+      />
 
       {isLoading ? (
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <div className="flex items-center gap-3 text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span>{t("loading")}</span>
-          </div>
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Shimmer key={i} className="h-44 w-full rounded-xl" />
+          ))}
         </div>
       ) : filtered.length === 0 ? (
-        <Card className="border border-border/80">
+        <Card className="border border-dashed border-border/80">
           <CardContent className="flex flex-col items-center justify-center py-14 px-4 text-center max-w-md mx-auto">
-            <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+            <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted animate-float">
               <Receipt className="h-6 w-6 text-muted-foreground" />
             </div>
             <h3 className="text-base font-semibold">
@@ -422,7 +429,7 @@ function TransactionsInner() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <ScrollReveal stagger={0.06} className="space-y-4">
           {filtered.map((item) => {
             const counterparty = getCounterparty(item);
             const unit = item.unit ?? "kg";
@@ -431,17 +438,20 @@ function TransactionsInner() {
             const myDispute = myDisputeForTxn(item.id);
             const cpDispute = counterpartyDisputeForTxn(item.id);
             return (
-              <Card
-                key={item.id}
-                id={`txn-${item.id}`}
-                className={
-                  isPending
-                    ? "border-l-4 border-l-amber-400"
-                    : item.payment_status === "paid"
-                    ? "border-l-4 border-l-primary"
-                    : "border-l-4 border-l-destructive"
-                }
-              >
+              <RevealItem key={item.id}>
+                <GlowCard
+                  className={`surface-elevated ${
+                    isPending
+                      ? "border-l-4 border-l-amber-400"
+                      : item.payment_status === "paid"
+                      ? "border-l-4 border-l-primary"
+                      : "border-l-4 border-l-destructive"
+                  }`}
+                >
+                  <Card
+                    id={`txn-${item.id}`}
+                    className="border-0 bg-transparent shadow-none"
+                  >
                 <CardContent className="p-5">
                   {/* ── Delivery Status Tracker ─────────────────── */}
                   {item.delivery_status && (
@@ -810,9 +820,11 @@ function TransactionsInner() {
                 </div>
                 </CardContent>
               </Card>
+              </GlowCard>
+              </RevealItem>
             );
           })}
-        </div>
+        </ScrollReveal>
       )}
     </div>
   );

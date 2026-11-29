@@ -5,12 +5,18 @@ import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { AuthenticatedRouteGuard } from "@/components/authenticated-route-guard";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowUpRight, User } from "lucide-react";
+import { ArrowUpRight, User } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
+import {
+  GlowCard,
+  RevealItem,
+  ScrollReveal,
+  Shimmer,
+  SmoothTabs,
+} from "@/components/motion";
 
 interface DisputeRow {
   id: number;
@@ -75,9 +81,19 @@ function MyDisputesInner() {
     return m;
   }, [transactions]);
 
+  const counts = useMemo(() => {
+    let open = 0;
+    let resolved = 0;
+    for (const d of disputes) {
+      if (d.status === "open") open++;
+      else resolved++;
+    }
+    return { all: disputes.length, open, resolved };
+  }, [disputes]);
+
   const filtered = useMemo(
     () => (filter === "all" ? disputes : disputes.filter((d) => d.status === filter)),
-    [disputes, filter],
+    [disputes, filter]
   );
 
   const userId = user?.id as number | undefined;
@@ -98,115 +114,129 @@ function MyDisputesInner() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 py-6">
-      <div className="route-mast ">
+      <div className="route-mast">
         <h1 className="text-2xl font-bold tracking-tight">{t("myDisputesTitle")}</h1>
         <p className="text-sm text-muted-foreground">{t("myDisputesSubtitle")}</p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {(["all", "open", "resolved"] as FilterTab[]).map((f) => (
-          <Button
-            key={f}
-            variant={filter === f ? "default" : "outline"}
-            size="sm"
-            onClick={() => setFilter(f)}
-          >
-            {f === "all" ? t("all") : f === "open" ? t("open") : t("resolved")}
-          </Button>
-        ))}
-      </div>
+      <SmoothTabs
+        layoutId="disputes-filter-tabs"
+        value={filter}
+        onChange={setFilter}
+        tabs={[
+          { key: "all", label: t("all"), count: counts.all },
+          { key: "open", label: t("open"), count: counts.open },
+          { key: "resolved", label: t("resolved"), count: counts.resolved },
+        ]}
+      />
 
       {loading ? (
-        <div className="flex justify-center py-10">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <div className="space-y-4">
+          <Shimmer className="h-36 w-full rounded-xl" />
+          <Shimmer className="h-36 w-full rounded-xl" />
         </div>
       ) : filtered.length === 0 ? (
-        <Card>
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+        <Card className="border-dashed">
+          <CardContent className="py-12 text-center text-sm text-muted-foreground">
             {t("emptyMyDisputes")}
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <ScrollReveal stagger={0.07} className="space-y-4">
           {filtered.map((dispute) => {
             const isMyDispute = dispute.raised_by_id === userId;
             const counterparty = getCounterparty(dispute);
             const lotTitle = getLotTitle(dispute);
+            const isResolved = dispute.status === "resolved";
 
             return (
-              <Card key={dispute.id}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-                        <span className="truncate">{lotTitle}</span>
-                        <Link
-                          href={"/transactions#txn-" + dispute.transaction_id}
-                          className="inline-flex shrink-0 items-center gap-1 text-xs text-primary underline-offset-2 hover:underline"
+              <RevealItem key={dispute.id}>
+                <GlowCard
+                  className={
+                    isResolved
+                      ? "border-l-4 border-l-primary surface-elevated"
+                      : "border-l-4 border-l-amber-500 surface-elevated"
+                  }
+                >
+                  <Card className="border-0 bg-transparent shadow-none">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+                            <span className="truncate">{lotTitle}</span>
+                            <Link
+                              href={"/transactions#txn-" + dispute.transaction_id}
+                              className="inline-flex shrink-0 items-center gap-1 text-xs text-primary link-underline-draw"
+                            >
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                              {t("viewTransaction")}
+                            </Link>
+                          </CardTitle>
+                          {counterparty && (
+                            <p className="mt-0.5 text-sm text-muted-foreground">
+                              {roleLabel}:{" "}
+                              <span className="font-medium text-foreground">
+                                {counterparty.name ?? "#" + counterparty.id}
+                              </span>
+                            </p>
+                          )}
+                        </div>
+                        <Badge
+                          variant={isResolved ? "default" : "secondary"}
+                          className={
+                            isResolved
+                              ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-100"
+                              : "bg-amber-100 text-amber-800 hover:bg-amber-100"
+                          }
                         >
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                          {t("viewTransaction")}
-                        </Link>
-                      </CardTitle>
-                      {counterparty && (
-                        <p className="mt-0.5 text-sm text-muted-foreground">
-                          {roleLabel}:{" "}
-                          <span className="font-medium text-foreground">
-                            {counterparty.name ?? "#" + counterparty.id}
+                          {isResolved ? t("resolved") : t("open")}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="space-y-3">
+                      <div className="flex items-center gap-1.5 text-sm">
+                        <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                        {isMyDispute ? (
+                          <span className="font-medium text-primary">
+                            {t("youRaisedThis")}
                           </span>
-                        </p>
-                      )}
-                    </div>
-                    <Badge
-                      variant={dispute.status === "open" ? "secondary" : "default"}
-                      className={
-                        dispute.status === "resolved"
-                          ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-100"
-                          : ""
-                      }
-                    >
-                      {dispute.status === "open" ? t("open") : t("resolved")}
-                    </Badge>
-                  </div>
-                </CardHeader>
+                        ) : (
+                          <span className="text-muted-foreground">
+                            {counterparty?.name
+                              ? t("otherRaisedThis", { name: counterparty.name })
+                              : t("counterpartyRaisedThis")}
+                          </span>
+                        )}
+                      </div>
 
-                <CardContent className="space-y-3">
-                  <div className="flex items-center gap-1.5 text-sm">
-                    <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                    {isMyDispute ? (
-                      <span className="font-medium text-primary">{t("youRaisedThis")}</span>
-                    ) : (
-                      <span className="text-muted-foreground">
-                        {counterparty?.name
-                          ? t("otherRaisedThis", { name: counterparty.name })
-                          : t("counterpartyRaisedThis")}
-                      </span>
-                    )}
-                  </div>
+                      <p className="text-sm">
+                        <span className="font-medium">{t("reason")}: </span>
+                        {dispute.reason}
+                      </p>
 
-                  <p className="text-sm">
-                    <span className="font-medium">{t("reason")}: </span>
-                    {dispute.reason}
-                  </p>
-
-                  {dispute.status === "resolved" && (
-                    <div className="rounded-md border border-border bg-slate-50/60 p-3 space-y-1 dark:bg-slate-900/40">
-                      {dispute.outcome && (
-                        <p className="text-sm">
-                          <span className="font-medium">{t("outcome")}: </span>
-                          {outcomeLabel(dispute.outcome)}
-                        </p>
+                      {isResolved && (
+                        <div className="rounded-lg border border-border/70 bg-secondary/35 p-3 space-y-1">
+                          {dispute.outcome && (
+                            <p className="text-sm">
+                              <span className="font-medium">{t("outcome")}: </span>
+                              {outcomeLabel(dispute.outcome)}
+                            </p>
+                          )}
+                          {dispute.resolution_notes && (
+                            <p className="text-sm text-muted-foreground">
+                              {dispute.resolution_notes}
+                            </p>
+                          )}
+                        </div>
                       )}
-                      {dispute.resolution_notes && (
-                        <p className="text-sm text-muted-foreground">{dispute.resolution_notes}</p>
-                      )}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                    </CardContent>
+                  </Card>
+                </GlowCard>
+              </RevealItem>
             );
           })}
-        </div>
+        </ScrollReveal>
       )}
     </div>
   );

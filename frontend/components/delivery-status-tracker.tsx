@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { type DeliveryStatus } from "@/lib/market-types";
 
 /**
@@ -37,6 +38,7 @@ export function DeliveryStatusTracker({
   deliveryMethod,
   disputedFrom,
 }: Props) {
+  const prefersReduced = useReducedMotion();
   const currentStatus = status ?? "listed";
   const isDisputed = currentStatus === "disputed";
 
@@ -79,13 +81,18 @@ export function DeliveryStatusTracker({
               {/* Connector line (before this node) */}
               {idx > 0 && (
                 <div
-                  className={`absolute top-3 right-1/2 left-[-50%] h-0.5 transition-colors duration-500 ${
-                    isCompleted || isCurrent || isBeforeBranch
-                      ? "bg-emerald-600 dark:bg-emerald-500"
-                      : "bg-border"
-                  }`}
+                  className="absolute top-3 right-1/2 left-[-50%] h-0.5 bg-border overflow-hidden"
                   style={{ zIndex: 0 }}
-                />
+                >
+                  {(isCompleted || isCurrent || isBeforeBranch) && (
+                    <motion.div
+                      className="h-full w-full bg-emerald-600 dark:bg-emerald-500 origin-left"
+                      initial={prefersReduced ? false : { scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                  )}
+                </div>
               )}
 
               {/* Node circle */}

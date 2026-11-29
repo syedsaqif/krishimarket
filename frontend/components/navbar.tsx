@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -16,23 +23,35 @@ function NavLink({
   label,
   active,
   onClick,
+  prefersReduced,
 }: {
   href: string;
   label: string;
   active: boolean;
   onClick?: () => void;
+  prefersReduced?: boolean | null;
 }) {
   return (
     <Link
       href={href}
       onClick={onClick}
-      className={`relative text-sm font-medium transition-colors duration-150 ${
+      className={`relative py-1 text-sm font-medium transition-colors duration-200 ${
         active
-          ? "text-primary after:absolute after:-bottom-[21px] after:left-0 after:right-0 after:h-[2px] after:rounded-full after:bg-primary"
+          ? "text-primary"
           : "text-muted-foreground hover:text-foreground"
       }`}
     >
       {label}
+      {active &&
+        (prefersReduced ? (
+          <span className="absolute -bottom-[17px] left-0 right-0 h-[2px] rounded-full bg-primary" />
+        ) : (
+          <motion.span
+            layoutId="navbar-active-indicator"
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+            className="absolute -bottom-[17px] left-0 right-0 h-[2px] rounded-full bg-primary"
+          />
+        ))}
     </Link>
   );
 }
@@ -43,6 +62,14 @@ export function Navbar() {
   const t = useTranslations("nav");
   const { user, isAuthenticated, logout, isLoading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const prefersReduced = useReducedMotion();
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const next = latest > 10;
+    if (next !== scrolled) setScrolled(next);
+  });
 
   const handleLogout = () => {
     logout();
@@ -61,12 +88,14 @@ export function Navbar() {
           label={t("myLots")}
           active={pathname?.startsWith("/farmer/lots")}
           onClick={closeMobile}
+          prefersReduced={prefersReduced}
         />
         <NavLink
           href="/farmer/offers"
           label={t("offersReceived")}
           active={pathname?.startsWith("/farmer/offers")}
           onClick={closeMobile}
+          prefersReduced={prefersReduced}
         />
       </>
     ) : user.role === "admin" ? (
@@ -76,12 +105,14 @@ export function Navbar() {
           label={t("reviewBuyers")}
           active={pathname?.startsWith("/admin/verification")}
           onClick={closeMobile}
+          prefersReduced={prefersReduced}
         />
         <NavLink
           href="/admin/disputes"
           label={t("disputes")}
           active={pathname?.startsWith("/admin/disputes")}
           onClick={closeMobile}
+          prefersReduced={prefersReduced}
         />
       </>
     ) : (
@@ -91,12 +122,14 @@ export function Navbar() {
           label={t("browseLots")}
           active={pathname?.startsWith("/lots")}
           onClick={closeMobile}
+          prefersReduced={prefersReduced}
         />
         <NavLink
           href="/buyer/offers"
           label={t("myOffers")}
           active={pathname?.startsWith("/buyer/offers")}
           onClick={closeMobile}
+          prefersReduced={prefersReduced}
         />
       </>
     )
@@ -109,12 +142,14 @@ export function Navbar() {
         label={t("priceAlerts")}
         active={pathname === "/price-alerts"}
         onClick={closeMobile}
+        prefersReduced={prefersReduced}
       />
       <NavLink
         href="/transactions"
         label={t("transactions")}
         active={pathname === "/transactions"}
         onClick={closeMobile}
+        prefersReduced={prefersReduced}
       />
       {(user.role === "farmer" || user.role === "buyer") && (
         <NavLink
@@ -122,6 +157,7 @@ export function Navbar() {
           label={t("myDisputes")}
           active={pathname?.startsWith("/disputes")}
           onClick={closeMobile}
+          prefersReduced={prefersReduced}
         />
       )}
       <NavLink
@@ -129,18 +165,27 @@ export function Navbar() {
         label={t("priceDashboard")}
         active={pathname === "/prices"}
         onClick={closeMobile}
+        prefersReduced={prefersReduced}
       />
     </>
   ) : null;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/50 bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/80">
+    <header
+      className={`sticky top-0 z-40 w-full border-b transition-all duration-300 ${
+        scrolled
+          ? "border-border/75 bg-background/90 shadow-sm backdrop-blur-xl supports-[backdrop-filter]:bg-background/75"
+          : "border-border/40 bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/80"
+      }`}
+    >
       <div className="w-full max-w-7xl mx-auto flex h-14 items-center justify-between px-4 sm:px-6">
         {/* Logo + desktop nav */}
         <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="KrishiMarket home">
-            <BrandMark size={32} />
-            <span className="brand-wordmark text-foreground">Krishi<span>Market</span></span>
+          <Link href="/" className="group flex items-center gap-2 shrink-0" aria-label="KrishiMarket home">
+            <span className="transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3">
+              <BrandMark size={32} />
+            </span>
+            <span className="brand-wordmark text-foreground transition-colors group-hover:text-primary">Krishi<span>Market</span></span>
           </Link>
 
           {/* Desktop nav */}
@@ -151,8 +196,8 @@ export function Navbar() {
             </nav>
           ) : (
             <nav className="hidden items-center gap-5 md:flex" aria-label="Public navigation">
-              <NavLink href="/prices" label={t("marketPrices")} active={pathname === "/prices"} />
-              <NavLink href="/lots" label={t("browseLots")} active={pathname?.startsWith("/lots")} />
+              <NavLink href="/prices" label={t("marketPrices")} active={pathname === "/prices"} prefersReduced={prefersReduced} />
+              <NavLink href="/lots" label={t("browseLots")} active={pathname?.startsWith("/lots")} prefersReduced={prefersReduced} />
             </nav>
           )}
         </div>
@@ -232,9 +277,16 @@ export function Navbar() {
       </div>
 
       {/* Mobile menu panel */}
-      {mobileOpen && (
-        <div className="border-t border-border/50 bg-card md:hidden animate-in slide-in-from-top-1 duration-150">
-          <nav className="container mx-auto max-w-7xl px-4 py-4 sm:px-6" aria-label="Mobile navigation">
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-border/50 bg-card/95 backdrop-blur-lg md:hidden"
+          >
+            <nav className="container mx-auto max-w-7xl px-4 py-4 sm:px-6" aria-label="Mobile navigation">
             {isAuthenticated && !isLoading && user ? (
               <>
                 {/* User info row */}
@@ -346,8 +398,9 @@ export function Navbar() {
               </div>
             )}
           </nav>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

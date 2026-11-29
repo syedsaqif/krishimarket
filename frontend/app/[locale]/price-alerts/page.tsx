@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { apiFetch } from "@/lib/api";
@@ -29,6 +30,7 @@ import { Loader2, BellPlus, BellOff, TrendingUp, TrendingDown, X } from "lucide-
 import { toast } from "sonner";
 import { VoiceInput } from "@/components/voice-input";
 import { AuthenticatedRouteGuard } from "@/components/authenticated-route-guard";
+import { GlowCard, MagneticHover, RevealSlide, Shimmer } from "@/components/motion";
 
 interface PriceAlert {
   id: number;
@@ -45,6 +47,7 @@ function PriceAlertsInner() {
   const t = useTranslations("alerts");
   const browseT = useTranslations("lots.browse");
   const { isAuthenticated, isLoading } = useAuth();
+  const prefersReduced = useReducedMotion();
 
   const [commodity, setCommodity] = useState("");
   const [state, setState] = useState("");
@@ -118,220 +121,287 @@ function PriceAlertsInner() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-8">
-      <div className="route-mast ">
+    <div className="w-full max-w-4xl mx-auto space-y-8 pb-8">
+      <div className="route-mast">
         <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       {isLoading || loading ? (
-        <div className="flex justify-center py-10">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <div className="space-y-4">
+          <Shimmer className="h-64 w-full rounded-xl" />
+          <Shimmer className="h-20 w-full rounded-xl" />
+          <Shimmer className="h-20 w-full rounded-xl" />
         </div>
       ) : !isAuthenticated ? (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            {browseT("getStarted")} — <Link href="/login" className="underline">{browseT("alreadyMember")}</Link>
+            {browseT("getStarted")} —{" "}
+            <Link href="/login" className="underline">
+              {browseT("alreadyMember")}
+            </Link>
           </CardContent>
         </Card>
       ) : (
         <>
-          <Card className="border border-border/80 shadow-xs">
-            <CardHeader className="pb-4">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BellPlus className="h-5 w-5 text-primary" aria-hidden="true" />
-                {t("createTitle")}
-              </CardTitle>
-              <CardDescription>{t("subtitle")}</CardDescription>
-            </CardHeader>
-            <form onSubmit={create}>
-              <CardContent className="space-y-5">
-                <div className="space-y-2">
-                  <Label htmlFor="alert-commodity">{browseT("commodity")}</Label>
-                  <VoiceInput
-                    value={commodity}
-                    onChange={setCommodity}
-                    placeholder={browseT("commodityPlaceholder")}
-                    id="alert-commodity"
-                  />
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
+          <RevealSlide direction="up">
+            <Card className="surface-glass topographic-bg border border-border/80 surface-elevated">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/12 text-primary">
+                    <BellPlus className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  {t("createTitle")}
+                </CardTitle>
+                <CardDescription>{t("subtitle")}</CardDescription>
+              </CardHeader>
+              <form onSubmit={create}>
+                <CardContent className="space-y-5">
                   <div className="space-y-2">
-                    <Label htmlFor="alert-state">{t("state")}</Label>
-                    <Select value={state} onValueChange={(v) => { setState(v); setDistrict(""); }}>
-                      <SelectTrigger id="alert-state">
-                        <SelectValue placeholder={t("allStates")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {INDIAN_STATES.map((s) => (
-                          <SelectItem key={s} value={s}>
-                            {s}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="alert-district">{t("district")}</Label>
-                    <Select value={district} onValueChange={setDistrict} disabled={!state}>
-                      <SelectTrigger id="alert-district">
-                        <SelectValue
-                          placeholder={state ? browseT("chooseDistrict") : browseT("chooseStateFirst")}
-                        />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {districts.length === 0 ? (
-                          <div className="flex justify-center p-3 text-sm text-muted-foreground">
-                            {t("noDistricts")}
-                          </div>
-                        ) : (
-                          districts.map((d) => (
-                            <SelectItem key={d} value={d}>
-                              {d}
-                            </SelectItem>
-                          ))
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 items-start">
-                  <div className="space-y-2">
-                    <Label htmlFor="alert-price">{t("targetPrice")}</Label>
-                    <Input
-                      id="alert-price"
-                      type="number"
-                      inputMode="decimal"
-                      min="0.01"
-                      step="0.01"
-                      className="h-10 font-semibold"
-                      placeholder="₹ 2,000"
-                      value={targetPrice}
-                      onChange={(e) => setTargetPrice(e.target.value)}
-                      disabled={busy}
-                      required
+                    <Label htmlFor="alert-commodity">{browseT("commodity")}</Label>
+                    <VoiceInput
+                      value={commodity}
+                      onChange={setCommodity}
+                      placeholder={browseT("commodityPlaceholder")}
+                      id="alert-commodity"
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label>{t("condition")}</Label>
-                    <RadioGroup
-                      value={condition}
-                      onValueChange={(v) =>
-                        setCondition(v as "at_or_above" | "at_or_below")
-                      }
-                      className="grid grid-cols-2 gap-2"
-                    >
-                      <Label
-                        htmlFor="cond-above"
-                        className={`flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors ${
-                          condition === "at_or_below"
-                            ? "border-primary bg-primary/10 text-primary font-semibold"
-                            : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-                        }`}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="alert-state">{t("state")}</Label>
+                      <Select
+                        value={state}
+                        onValueChange={(v) => {
+                          setState(v);
+                          setDistrict("");
+                        }}
                       >
-                        <RadioGroupItem id="cond-above" value="at_or_below" className="sr-only" />
-                        <TrendingDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span className="truncate">{t("atOrBelow")}</span>
-                      </Label>
-                      <Label
-                        htmlFor="cond-below"
-                        className={`flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors ${
-                          condition === "at_or_above"
-                            ? "border-primary bg-primary/10 text-primary font-semibold"
-                            : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-                        }`}
-                      >
-                        <RadioGroupItem id="cond-below" value="at_or_above" className="sr-only" />
-                        <TrendingUp className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span className="truncate">{t("atOrAbove")}</span>
-                      </Label>
-                    </RadioGroup>
-                  </div>
-                </div>
+                        <SelectTrigger id="alert-state" className="bg-card/85">
+                          <SelectValue placeholder={t("allStates")} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {INDIAN_STATES.map((s) => (
+                            <SelectItem key={s} value={s}>
+                              {s}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                <div className="pt-2">
-                  <Button
-                    type="submit"
-                    className="w-full sm:w-auto sm:min-w-[160px]"
-                    disabled={busy}
-                  >
-                    {busy ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t("saving")}
-                      </>
-                    ) : (
-                      t("save")
-                    )}
-                  </Button>
-                </div>
-              </CardContent>
-            </form>
-          </Card>
+                    <div className="space-y-2">
+                      <Label htmlFor="alert-district">{t("district")}</Label>
+                      <Select
+                        value={district}
+                        onValueChange={setDistrict}
+                        disabled={!state}
+                      >
+                        <SelectTrigger id="alert-district" className="bg-card/85">
+                          <SelectValue
+                            placeholder={
+                              state
+                                ? browseT("chooseDistrict")
+                                : browseT("chooseStateFirst")
+                            }
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {districts.length === 0 ? (
+                            <div className="flex justify-center p-3 text-sm text-muted-foreground">
+                              {t("noDistricts")}
+                            </div>
+                          ) : (
+                            districts.map((d) => (
+                              <SelectItem key={d} value={d}>
+                                {d}
+                              </SelectItem>
+                            ))
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2 items-start">
+                    <div className="space-y-2">
+                      <Label htmlFor="alert-price">{t("targetPrice")}</Label>
+                      <Input
+                        id="alert-price"
+                        type="number"
+                        inputMode="decimal"
+                        min="0.01"
+                        step="0.01"
+                        className="h-10 bg-card/85 font-semibold"
+                        placeholder="₹ 2,000"
+                        value={targetPrice}
+                        onChange={(e) => setTargetPrice(e.target.value)}
+                        disabled={busy}
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>{t("condition")}</Label>
+                      <RadioGroup
+                        value={condition}
+                        onValueChange={(v) =>
+                          setCondition(v as "at_or_above" | "at_or_below")
+                        }
+                        className="grid grid-cols-2 gap-2"
+                      >
+                        <Label
+                          htmlFor="cond-above"
+                          className={`flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-all duration-200 active:scale-[0.97] ${
+                            condition === "at_or_below"
+                              ? "border-primary bg-primary/12 text-primary font-semibold shadow-xs ring-1 ring-primary/20"
+                              : "border-border bg-card/70 text-muted-foreground hover:bg-muted hover:text-foreground"
+                          }`}
+                        >
+                          <RadioGroupItem
+                            id="cond-above"
+                            value="at_or_below"
+                            className="sr-only"
+                          />
+                          <TrendingDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{t("atOrBelow")}</span>
+                        </Label>
+                        <Label
+                          htmlFor="cond-below"
+                          className={`flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-all duration-200 active:scale-[0.97] ${
+                            condition === "at_or_above"
+                              ? "border-primary bg-primary/12 text-primary font-semibold shadow-xs ring-1 ring-primary/20"
+                              : "border-border bg-card/70 text-muted-foreground hover:bg-muted hover:text-foreground"
+                          }`}
+                        >
+                          <RadioGroupItem
+                            id="cond-below"
+                            value="at_or_above"
+                            className="sr-only"
+                          />
+                          <TrendingUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{t("atOrAbove")}</span>
+                        </Label>
+                      </RadioGroup>
+                    </div>
+                  </div>
+
+                  <div className="pt-2">
+                    <MagneticHover strength={0.16}>
+                      <Button
+                        type="submit"
+                        className="w-full sm:w-auto sm:min-w-[160px] glow-primary"
+                        disabled={busy}
+                      >
+                        {busy ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {t("saving")}
+                          </>
+                        ) : (
+                          t("save")
+                        )}
+                      </Button>
+                    </MagneticHover>
+                  </div>
+                </CardContent>
+              </form>
+            </Card>
+          </RevealSlide>
 
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold tracking-tight">{t("activeTitle")}</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold tracking-tight">{t("activeTitle")}</h2>
+              {alerts.length > 0 && (
+                <Badge variant="secondary" className="tabular-nums">
+                  {alerts.length}
+                </Badge>
+              )}
+            </div>
             {alerts.length === 0 ? (
-              <Card>
+              <Card className="border-dashed">
                 <CardContent className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted animate-float">
                     <BellOff className="h-5 w-5 text-muted-foreground" />
                   </div>
                   <h3 className="font-semibold text-base">{t("emptyTitle")}</h3>
-                  <p className="max-w-sm text-sm text-muted-foreground">{t("emptyDesc")}</p>
+                  <p className="max-w-sm text-sm text-muted-foreground">
+                    {t("emptyDesc")}
+                  </p>
                 </CardContent>
               </Card>
             ) : (
               <div className="space-y-3">
-                {alerts.map((a) => (
-                  <Card key={a.id} className="transition-all hover:shadow-xs">
-                    <CardContent className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4">
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <p className="font-medium text-foreground">
-                          {t("matches", {
-                            commodity: a.commodity,
-                            state: a.state ? `${a.state}${a.district ? ` / ${a.district}` : ""}` : "—",
-                            condition:
-                              a.condition === "at_or_above"
-                                ? t("conditionAtOrAbove")
-                                : t("conditionAtOrBelow"),
-                            price: `₹${Number(a.target_price).toLocaleString("en-IN")}`,
-                          })}
-                        </p>
-                        {a.created_at && (
-                          <p className="text-xs text-muted-foreground">
-                            {new Date(a.created_at).toLocaleDateString()}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
-                        <Badge
-                          variant="outline"
-                          className={
-                            a.condition === "at_or_above"
-                              ? "border-primary/30 bg-primary/10 text-primary"
-                              : "border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400"
-                          }
-                        >
-                          {a.condition === "at_or_above" ? t("atOrAbove") : t("atOrBelow")}
-                        </Badge>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => deactivate(a.id)}
-                          className="h-8 w-8 p-0 text-muted-foreground hover:text-red-600 hover:bg-red-500/10"
-                        >
-                          <X className="h-4 w-4" aria-hidden="true" />
-                          <span className="sr-only">{t("delete")}</span>
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                <AnimatePresence initial={false}>
+                  {alerts.map((a, idx) => (
+                    <motion.div
+                      key={a.id}
+                      layout={!prefersReduced}
+                      initial={prefersReduced ? false : { opacity: 0, x: 24 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={
+                        prefersReduced
+                          ? undefined
+                          : { opacity: 0, x: -32, transition: { duration: 0.22 } }
+                      }
+                      transition={{
+                        duration: 0.35,
+                        delay: Math.min(idx * 0.05, 0.25),
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                    >
+                      <GlowCard className="surface-elevated">
+                        <Card className="border-0 bg-transparent shadow-none">
+                          <CardContent className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4">
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p className="font-medium text-foreground">
+                                {t("matches", {
+                                  commodity: a.commodity,
+                                  state: a.state
+                                    ? `${a.state}${a.district ? ` / ${a.district}` : ""}`
+                                    : "—",
+                                  condition:
+                                    a.condition === "at_or_above"
+                                      ? t("conditionAtOrAbove")
+                                      : t("conditionAtOrBelow"),
+                                  price: `₹${Number(a.target_price).toLocaleString("en-IN")}`,
+                                })}
+                              </p>
+                              {a.created_at && (
+                                <p className="text-xs text-muted-foreground">
+                                  {new Date(a.created_at).toLocaleDateString()}
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+                              <Badge
+                                variant="outline"
+                                className={
+                                  a.condition === "at_or_above"
+                                    ? "border-primary/30 bg-primary/10 text-primary"
+                                    : "border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400"
+                                }
+                              >
+                                {a.condition === "at_or_above"
+                                  ? t("atOrAbove")
+                                  : t("atOrBelow")}
+                              </Badge>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => deactivate(a.id)}
+                                className="h-8 w-8 p-0 text-muted-foreground transition-all hover:text-red-600 hover:bg-red-500/15 hover:shadow-[0_0_16px_rgba(239,68,68,0.28)]"
+                              >
+                                <X className="h-4 w-4" aria-hidden="true" />
+                                <span className="sr-only">{t("delete")}</span>
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </GlowCard>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               </div>
             )}
           </div>

@@ -45,6 +45,13 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { VerifiedBadge } from "@/components/verified-badge";
+import {
+  Counter,
+  GlowCard,
+  RevealItem,
+  ScrollReveal,
+  Shimmer,
+} from "@/components/motion";
 
 /* ── Types matching enriched backend response ── */
 
@@ -169,46 +176,60 @@ function FarmerOffersInner() {
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="pb-3">
-            <CardDescription className="text-xs font-medium">
-              {t("lotsWithOffers")}
-            </CardDescription>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">{groups.length}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="pb-3">
-            <CardDescription className="text-xs font-medium">
-              {t("total")}
-            </CardDescription>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">{totalOffers}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="pb-3">
-            <CardDescription className="text-xs font-medium">
-              {t("awaiting")}
-            </CardDescription>
-            <CardTitle className="text-2xl sm:text-3xl font-bold text-amber-600">
-              {pendingOffers}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
+      <ScrollReveal stagger={0.06} className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+        <RevealItem>
+          <GlowCard className="surface-elevated">
+            <Card className="flex flex-col justify-between border-0 bg-transparent shadow-none">
+              <CardHeader className="pb-3">
+                <CardDescription className="text-xs font-medium">
+                  {t("lotsWithOffers")}
+                </CardDescription>
+                <CardTitle className="text-2xl sm:text-3xl font-bold">
+                  <Counter value={groups.length} duration={0.7} />
+                </CardTitle>
+              </CardHeader>
+            </Card>
+          </GlowCard>
+        </RevealItem>
+        <RevealItem>
+          <GlowCard className="surface-elevated">
+            <Card className="flex flex-col justify-between border-0 bg-transparent shadow-none">
+              <CardHeader className="pb-3">
+                <CardDescription className="text-xs font-medium">
+                  {t("total")}
+                </CardDescription>
+                <CardTitle className="text-2xl sm:text-3xl font-bold">
+                  <Counter value={totalOffers} duration={0.75} />
+                </CardTitle>
+              </CardHeader>
+            </Card>
+          </GlowCard>
+        </RevealItem>
+        <RevealItem>
+          <GlowCard className="surface-elevated" glowColor="hsl(var(--accent) / 0.14)">
+            <Card className="flex flex-col justify-between border-0 bg-transparent shadow-none">
+              <CardHeader className="pb-3">
+                <CardDescription className="text-xs font-medium">
+                  {t("awaiting")}
+                </CardDescription>
+                <CardTitle className="text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400">
+                  <Counter value={pendingOffers} duration={0.8} />
+                </CardTitle>
+              </CardHeader>
+            </Card>
+          </GlowCard>
+        </RevealItem>
+      </ScrollReveal>
 
       {isLoading ? (
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <div className="flex items-center gap-3 text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span>{t("loading")}</span>
-          </div>
+        <div className="space-y-4">
+          <Shimmer className="h-52 w-full rounded-xl" />
+          <Shimmer className="h-52 w-full rounded-xl" />
         </div>
       ) : groups.length === 0 ? (
-        <Card className="border border-border/80">
+        <Card className="border border-dashed border-border/80">
           <CardContent className="flex flex-col items-center justify-center py-14 px-4 text-center max-w-md mx-auto">
-            <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+            <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted animate-float">
               <Inbox className="h-6 w-6 text-muted-foreground" />
             </div>
             <h3 className="text-base font-semibold">{t("emptyTitle")}</h3>
@@ -218,11 +239,11 @@ function FarmerOffersInner() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-8">
+        <ScrollReveal stagger={0.08} className="space-y-8">
           {groups.map((group) => (
+            <RevealItem key={group.lot.id}>
             <section
-              key={group.lot.id}
-              className="space-y-4 rounded-xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs"
+              className="space-y-4 rounded-2xl border border-border/80 bg-card/85 p-5 sm:p-6 surface-elevated backdrop-blur-sm"
             >
               <header className="flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -416,8 +437,9 @@ function FarmerOffersInner() {
                 })}
               </div>
             </section>
+            </RevealItem>
           ))}
-        </div>
+        </ScrollReveal>
       )}
     </div>
   );

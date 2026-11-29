@@ -53,6 +53,12 @@ import { validatePositiveNumber } from "@/lib/validation";
 import { useHoneypot, HoneypotField, isRateLimited } from "@/lib/anti-spam";
 import { NearbyLogistics } from "@/components/nearby-logistics";
 import { DeliveryOptionsPicker } from "@/components/delivery-options-picker";
+import {
+  Counter,
+  GlowCard,
+  MagneticHover,
+  RevealSlide,
+} from "@/components/motion";
 
 export default function LotDetailPage() {
   const t = useTranslations("lots.detail");
@@ -198,9 +204,11 @@ export default function LotDetailPage() {
         <>
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
-              <Card>
-                <LotCover lot={lot} />
-                  <CardHeader className="pb-4">
+              <RevealSlide direction="up">
+                <GlowCard className="surface-elevated">
+                  <Card className="border-0 bg-transparent shadow-none pt-0">
+                    <LotCover lot={lot} />
+                    <CardHeader className="pb-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -237,46 +245,48 @@ export default function LotDetailPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <div className="grid gap-px rounded-lg border border-border/60 bg-border/60 sm:grid-cols-3 overflow-hidden">
-                    <div className="space-y-1 bg-card px-5 py-4">
+                  <div className="grid gap-px rounded-xl border border-border/60 bg-border/60 sm:grid-cols-3 overflow-hidden">
+                    <div className="space-y-1 bg-card px-5 py-4 transition-colors hover:bg-secondary/20">
                       <div className="text-xs font-medium text-muted-foreground">
                         {t("askingPrice")}
                       </div>
                       <div className="text-2xl font-bold text-primary">
-                        {formatINR(lot.asking_price_per_kg)}
+                        <Counter value={Number(lot.asking_price_per_kg)} prefix="₹" duration={0.9} />
                         <span className="ml-1 text-sm font-medium text-muted-foreground">
                           {tCommon("perKg")}
                         </span>
                       </div>
                     </div>
-                    <div className="space-y-1 bg-card px-5 py-4">
+                    <div className="space-y-1 bg-card px-5 py-4 transition-colors hover:bg-secondary/20">
                       <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                         <Scale className="h-3 w-3" />
                         {t("availableQty")}
                       </div>
                       <div className="text-2xl font-bold">
-                        {lot.quantity_kg}
+                        <Counter value={Number(lot.quantity_kg)} duration={0.9} />
                         <span className="ml-1 text-sm font-medium text-muted-foreground">
                           {tCommon("kg")}
                         </span>
                       </div>
                     </div>
-                    <div className="space-y-1 bg-card px-5 py-4">
+                    <div className="space-y-1 bg-card px-5 py-4 transition-colors hover:bg-secondary/20">
                       <div className="text-xs font-medium text-muted-foreground">
                         {t("totalValue")}
                       </div>
                       <div className="text-2xl font-bold">
-                        {formatINR(
-                          Number(lot.asking_price_per_kg) * Number(lot.quantity_kg)
-                        )}
+                        <Counter
+                          value={Number(lot.asking_price_per_kg) * Number(lot.quantity_kg)}
+                          prefix="₹"
+                          duration={1.1}
+                        />
                       </div>
                     </div>
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     {lot.state || lot.district ? (
-                      <div className="flex items-start gap-3 rounded-md border p-4">
-                        <MapPin className="mt-0.5 h-5 w-5 text-muted-foreground" />
+                      <div className="group/loc flex items-start gap-3 rounded-lg border border-border/70 bg-secondary/20 p-4 transition-colors hover:border-primary/40">
+                        <MapPin className="mt-0.5 h-5 w-5 text-primary transition-transform group-hover/loc:-translate-y-0.5" />
                         <div>
                           <div className="text-xs font-medium text-muted-foreground">
                             {t("location")}
@@ -292,10 +302,13 @@ export default function LotDetailPage() {
                   </div>
                 </CardContent>
               </Card>
+                </GlowCard>
+              </RevealSlide>
             </div>
 
             <aside className="space-y-6">
-              <Card className="border-l-4 border-l-primary">
+              <RevealSlide direction="left" delay={0.08}>
+                <Card className="border-l-4 border-l-primary surface-elevated">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base">{t("farmer")}</CardTitle>
                 </CardHeader>
@@ -316,10 +329,15 @@ export default function LotDetailPage() {
                   </div>
                 </CardContent>
               </Card>
+              </RevealSlide>
 
-              <NearbyLogistics district={lot.district} state={lot.state} />
+              <RevealSlide direction="left" delay={0.14}>
+                <NearbyLogistics district={lot.district} state={lot.state} />
+              </RevealSlide>
 
-              <Card>
+              <RevealSlide direction="left" delay={0.2}>
+                <GlowCard className="surface-elevated">
+                  <Card className="border-0 bg-transparent shadow-none">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-lg">{t("interested")}</CardTitle>
                   <CardDescription className="text-xs">
@@ -330,7 +348,7 @@ export default function LotDetailPage() {
                   {!isAuthenticated ? (
                     <div className="space-y-4 text-sm">
                       <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-center">
-                        <Sprout className="mx-auto mb-2 h-7 w-7 text-primary" />
+                        <Sprout className="mx-auto mb-2 h-7 w-7 text-primary animate-float" />
                         <p className="font-semibold text-foreground">
                           {t("joinToTrade")}
                         </p>
@@ -338,12 +356,14 @@ export default function LotDetailPage() {
                           {t("joinToTradeDesc")}
                         </p>
                       </div>
-                      <Button asChild size="default" className="w-full font-semibold">
-                        <Link href="/register">
-                          {t("getStarted")}
-                          <ArrowRight className="h-4 w-4" />
-                        </Link>
-                      </Button>
+                      <MagneticHover className="w-full">
+                        <Button asChild size="default" className="w-full font-semibold glow-primary">
+                          <Link href="/register">
+                            {t("getStarted")}
+                            <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                      </MagneticHover>
                       <p className="text-center text-xs text-muted-foreground">
                         {t("alreadyMember")}{" "}
                         <Link href="/login" className="font-medium text-primary underline-offset-2 hover:underline">Sign in</Link>
@@ -369,7 +389,7 @@ export default function LotDetailPage() {
                   ) : (
                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                       <DialogTrigger asChild>
-                        <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/85">
+                        <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/85 glow-accent">
                           <Tag className="h-4 w-4" />
                           {t("makeOffer")}
                         </Button>
@@ -529,6 +549,8 @@ export default function LotDetailPage() {
                   )}
                 </CardContent>
               </Card>
+                </GlowCard>
+              </RevealSlide>
             </aside>
           </div>
         </>

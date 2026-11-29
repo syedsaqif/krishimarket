@@ -13,92 +13,108 @@
   /* ── Light Mode ─────────────────────────────────────────────────────────── */
   :root {
     /* Background & surfaces */
-    --background: 40 48% 94%;
-    --foreground: 25 35% 19%;
-    --card: 42 54% 97%;
-    --card-foreground: 25 35% 19%;
-    --popover: 42 54% 97%;
-    --popover-foreground: 25 35% 19%;
+    --background: 42 36% 95%;
+    --foreground: 150 24% 14%;
+    --card: 42 42% 98%;
+    --card-foreground: 150 24% 14%;
+    --popover: 42 42% 98%;
+    --popover-foreground: 150 24% 14%;
 
-    /* Primary — agricultural green */
-    --primary: 24.26 35.34% 26.08%;
-    --primary-foreground: 40 48% 96%;
+    /* Primary — rich emerald agricultural green */
+    --primary: 152 34% 21%;
+    --primary-hover: 152 38% 17%;
+    --primary-foreground: 42 40% 97%;
 
-    /* Secondary surface */
-    --secondary: 87 21% 83%;
-    --secondary-foreground: 26 35% 18%;
+    /* Secondary surface — soft sage */
+    --secondary: 92 22% 86%;
+    --secondary-foreground: 150 28% 16%;
 
     /* Muted */
-    --muted: 39 22% 87%;
-    --muted-foreground: 27 15% 34%;
+    --muted: 40 20% 89%;
+    --muted-foreground: 148 12% 36%;
 
-    /* Accent — warm amber/gold */
-    --accent: 33.63 74.59% 47.84%;
+    /* Accent — warm harvest amber/gold */
+    --accent: 34 78% 48%;
     --accent-foreground: 24 50% 9%;
 
+    /* Copper/terracotta secondary accent for data highlights */
+    --terracotta: 14 62% 52%;
+
     /* Semantic */
-    --destructive:      3 72% 48%;        /* clean red */
+    --destructive: 3 72% 48%;
     --destructive-foreground: 45 18% 97%;
 
     /* Borders & inputs */
-    --border: 35 22% 76%;
-    --input: 35 20% 63%;
-    --ring: 25 48% 37%;
+    --border: 38 18% 80%;
+    --input: 38 18% 66%;
+    --ring: 152 36% 32%;
+
+    /* Lighting & elevation */
+    --glow-primary: 0 0 40px hsl(152 34% 21% / 0.16);
+    --glow-accent: 0 0 56px hsl(34 78% 48% / 0.14);
 
     /* Border radius base */
-    --radius:           0.5rem;
+    --radius: 0.5rem;
 
     /* Chart palette */
-    --chart-1: 93 25% 40%;
-    --chart-2: 34 70% 42%;
-    --chart-3:          200 65% 48%;      /* blue */
-    --chart-4:          280 55% 56%;      /* purple */
-    --chart-5:          12 72% 52%;       /* clay/red */
+    --chart-1: 152 38% 34%;
+    --chart-2: 34 78% 46%;
+    --chart-3: 200 65% 48%;
+    --chart-4: 280 55% 56%;
+    --chart-5: 14 70% 52%;
   }
 
   /* ── Dark Mode ──────────────────────────────────────────────────────────── */
   .dark {
-    /* Background layers — green-black family */
-    --background: 25 23% 10%;
-    --foreground: 40 40% 91%;
+    /* Background layers — deep forest obsidian */
+    --background: 148 16% 8%;
+    --foreground: 42 32% 92%;
 
     /* Card surfaces — layered elevation */
-    --card: 27 20% 15%;
-    --card-foreground: 40 40% 91%;
-    --popover: 27 20% 15%;
-    --popover-foreground: 40 40% 91%;
+    --card: 146 14% 12%;
+    --card-foreground: 42 32% 92%;
+    --popover: 146 14% 12%;
+    --popover-foreground: 42 32% 92%;
 
-    /* Primary — modern agricultural green */
-    --primary: 87 28% 69%;
-    --primary-foreground: 24 36% 12%;
+    /* Primary — luminous sage-emerald */
+    --primary: 142 36% 64%;
+    --primary-hover: 142 40% 70%;
+    --primary-foreground: 150 32% 10%;
 
-    /* Secondary surface — slightly lifted */
-    --secondary: 88 15% 22%;
+    /* Secondary surface — lifted moss */
+    --secondary: 142 15% 18%;
     --secondary-foreground: 42 33% 90%;
 
-    /* Muted — for subdued text / backgrounds */
-    --muted: 28 13% 21%;
-    --muted-foreground: 39 18% 73%;
+    /* Muted — subdued text / backgrounds */
+    --muted: 144 12% 17%;
+    --muted-foreground: 40 16% 72%;
 
-    /* Accent — warm amber/gold, used sparingly */
-    --accent: 35 78% 62%;
+    /* Accent — warm harvest gold */
+    --accent: 36 84% 60%;
     --accent-foreground: 24 46% 11%;
 
+    /* Copper/terracotta */
+    --terracotta: 14 68% 58%;
+
     /* Semantic */
-    --destructive:      3 65% 52%;
+    --destructive: 3 65% 52%;
     --destructive-foreground: 60 9% 97%;
 
-    /* Borders — very subtle */
-    --border: 30 16% 31%;
-    --input: 31 17% 41%;
-    --ring: 35 78% 62%;
+    /* Borders */
+    --border: 144 14% 22%;
+    --input: 144 14% 30%;
+    --ring: 142 36% 64%;
+
+    /* Lighting & elevation */
+    --glow-primary: 0 0 44px hsl(142 36% 64% / 0.16);
+    --glow-accent: 0 0 60px hsl(36 84% 60% / 0.14);
 
     /* Chart palette */
-    --chart-1: 89 32% 65%;
-    --chart-2: 35 78% 62%;
-    --chart-3:          200 65% 55%;      /* blue */
-    --chart-4:          280 55% 62%;      /* purple */
-    --chart-5:          12 65% 58%;       /* clay */
+    --chart-1: 142 42% 62%;
+    --chart-2: 36 84% 60%;
+    --chart-3: 200 65% 55%;
+    --chart-4: 280 55% 62%;
+    --chart-5: 14 68% 58%;
   }
 }
 
@@ -215,6 +231,111 @@
   .tab-inactive {
     @apply border-b-2 border-transparent text-muted-foreground hover:text-foreground;
   }
+
+  /* ── Premium Visual Surfaces & Effects ──────────────────────────────────── */
+  .glow-primary {
+    box-shadow: var(--glow-primary);
+  }
+
+  .glow-accent {
+    box-shadow: var(--glow-accent);
+  }
+
+  .surface-elevated {
+    box-shadow:
+      0 1px 2px hsl(150 24% 10% / 0.04),
+      0 8px 24px -4px hsl(150 24% 10% / 0.08);
+  }
+
+  .dark .surface-elevated {
+    box-shadow:
+      0 1px 2px hsl(0 0% 0% / 0.25),
+      0 12px 32px -6px hsl(0 0% 0% / 0.45);
+  }
+
+  .surface-glass {
+    background: hsl(var(--card) / 0.78);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  }
+
+  .gradient-text {
+    background: linear-gradient(125deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 65%, hsl(var(--terracotta)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Subtle topographic contour pattern for market/data sections */
+  .topographic-bg {
+    background-image:
+      radial-gradient(circle at 20% 20%, hsl(var(--primary) / 0.05) 0%, transparent 45%),
+      radial-gradient(circle at 80% 80%, hsl(var(--accent) / 0.06) 0%, transparent 45%),
+      repeating-radial-gradient(
+        circle at 10% 90%,
+        transparent 0,
+        transparent 28px,
+        hsl(var(--border) / 0.22) 28px,
+        hsl(var(--border) / 0.22) 29px
+      );
+  }
+
+  /* Animated gradient border wrapper */
+  .animated-gradient-border {
+    position: relative;
+    background: hsl(var(--card));
+    z-index: 0;
+  }
+
+  .animated-gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(
+      120deg,
+      hsl(var(--primary) / 0.65),
+      hsl(var(--accent) / 0.75),
+      hsl(var(--terracotta) / 0.55),
+      hsl(var(--primary) / 0.65)
+    );
+    background-size: 250% 250%;
+    animation: gradient-shift 7s ease infinite;
+    opacity: 0.75;
+  }
+
+  /* Premium shimmer sweep */
+  .shimmer-bg {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--card)) 45%,
+      hsl(var(--muted)) 90%
+    );
+    background-size: 200% 100%;
+    animation: shimmer-sweep 1.8s ease-in-out infinite;
+  }
+
+  /* Link underline draw from left */
+  .link-underline-draw {
+    position: relative;
+  }
+  .link-underline-draw::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .link-underline-draw:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -224,6 +345,44 @@
 @keyframes price-reveal {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+@keyframes shimmer-sweep {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes dash-flow {
+  to { stroke-dashoffset: -40; }
+}
+
+/* Selection & subtle scrollbar polish */
+::selection {
+  background: hsl(var(--accent) / 0.28);
+  color: hsl(var(--foreground));
+}
+
+@media (min-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 9999px;
+    border: 2px solid hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────

@@ -23,10 +23,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Loader2, Check, X, FileText, ExternalLink } from "lucide-react";
+import { Check, X, FileText, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { AdminRouteGuard } from "@/components/admin-route-guard";
+import { GlowCard, RevealItem, ScrollReveal, Shimmer, SmoothTabs } from "@/components/motion";
 
 interface VerificationRequest {
   id: number;
@@ -104,34 +105,35 @@ function AdminVerificationInner() {
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {(["pending", "approved", "rejected", ""] as Filter[]).map((f) => (
-          <Button
-            key={f || "all"}
-            variant={filter === f ? "default" : "outline"}
-            size="sm"
-            onClick={() => setFilter(f)}
-            className={filter === f ? "bg-emerald-600 hover:bg-emerald-700" : ""}
-          >
-            {f === "" ? t("all") : f === "pending" ? t("pending") : f === "approved" ? t("approved") : t("rejected")}
-          </Button>
-        ))}
-      </div>
+      <SmoothTabs
+        layoutId="admin-verify-tabs"
+        value={filter}
+        onChange={setFilter}
+        tabs={[
+          { key: "pending", label: t("pending") },
+          { key: "approved", label: t("approved") },
+          { key: "rejected", label: t("rejected") },
+          { key: "", label: t("all") },
+        ]}
+      />
 
       {loading ? (
-        <div className="flex justify-center py-10">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <div className="space-y-3">
+          <Shimmer className="h-28 w-full rounded-xl" />
+          <Shimmer className="h-28 w-full rounded-xl" />
         </div>
       ) : requests.length === 0 ? (
-        <Card>
+        <Card className="border-dashed">
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             {t("empty")}
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <ScrollReveal stagger={0.05} className="space-y-4">
           {requests.map((r) => (
-            <Card key={r.id}>
+            <RevealItem key={r.id}>
+              <GlowCard className="surface-elevated">
+                <Card className="border-0 bg-transparent shadow-none">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -238,9 +240,11 @@ function AdminVerificationInner() {
                   </span>
                 )}
               </CardContent>
-            </Card>
+                </Card>
+              </GlowCard>
+            </RevealItem>
           ))}
-        </div>
+        </ScrollReveal>
       )}
 
       <p className="text-center text-xs text-muted-foreground">

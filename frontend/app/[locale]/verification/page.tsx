@@ -19,6 +19,7 @@ import { Loader2, BadgeCheck, UploadCloud, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { AuthenticatedRouteGuard } from "@/components/authenticated-route-guard";
+import { GlowCard, MagneticHover, RevealSlide } from "@/components/motion";
 
 interface VerificationStatus {
   id: number;
@@ -142,74 +143,82 @@ function VerificationInner() {
           )}
 
           {latest?.status === "rejected" || latest?.status === "pending" ? null : (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">{t("title")}</CardTitle>
-                <CardDescription>{t("subtitle")}</CardDescription>
-              </CardHeader>
-              <form onSubmit={submit}>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="biz-name">{t("businessName")}</Label>
-                    <Input
-                      id="biz-name"
-                      value={businessName}
-                      onChange={(e) => setBusinessName(e.target.value)}
-                      placeholder={t("businessNamePlaceholder")}
-                      required
-                      minLength={2}
-                      maxLength={200}
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="gst">{t("gstOptional")}</Label>
-                    <Input
-                      id="gst"
-                      value={gst}
-                      onChange={(e) => setGst(e.target.value)}
-                      placeholder={t("gstPlaceholder")}
-                      maxLength={20}
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="doc">{t("document")}</Label>
-                    <label
-                      htmlFor="doc"
-                      className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground hover:border-primary/40 hover:bg-primary/5 transition-colors"
-                    >
-                      <UploadCloud className="h-6 w-6" aria-hidden="true" />
-                      {documentFile ? documentFile.name : t("documentHint")}
-                      <input
-                        id="doc"
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.pdf"
-                        className="sr-only"
-                        onChange={(e) => setDocumentFile(e.target.files?.[0] ?? null)}
-                        disabled={isSubmitting}
-                      />
-                    </label>
-                  </div>
-                </CardContent>
-                <CardContent className="pt-0">
-                  <Button
-                    type="submit"
-                    className="w-full"
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t("submitting")}
-                      </>
-                    ) : (
-                      t("submit")
-                    )}
-                  </Button>
-                </CardContent>
-              </form>
-            </Card>
+            <RevealSlide direction="up">
+              <GlowCard className="surface-elevated">
+                <Card className="border-0 bg-transparent shadow-none surface-glass topographic-bg">
+                  <CardHeader>
+                    <CardTitle className="text-lg">{t("title")}</CardTitle>
+                    <CardDescription>{t("subtitle")}</CardDescription>
+                  </CardHeader>
+                  <form onSubmit={submit}>
+                    <CardContent className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="biz-name">{t("businessName")}</Label>
+                        <Input
+                          id="biz-name"
+                          value={businessName}
+                          onChange={(e) => setBusinessName(e.target.value)}
+                          placeholder={t("businessNamePlaceholder")}
+                          className="bg-card/85"
+                          required
+                          minLength={2}
+                          maxLength={200}
+                          disabled={isSubmitting}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="gst">{t("gstOptional")}</Label>
+                        <Input
+                          id="gst"
+                          value={gst}
+                          onChange={(e) => setGst(e.target.value)}
+                          placeholder={t("gstPlaceholder")}
+                          className="bg-card/85"
+                          maxLength={20}
+                          disabled={isSubmitting}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="doc">{t("document")}</Label>
+                        <label
+                          htmlFor="doc"
+                          className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-card/65 p-6 text-center text-sm text-muted-foreground hover:border-primary/50 hover:bg-primary/5 transition-all"
+                        >
+                          <UploadCloud className="h-6 w-6 text-primary animate-float" aria-hidden="true" />
+                          {documentFile ? documentFile.name : t("documentHint")}
+                          <input
+                            id="doc"
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.pdf"
+                            className="sr-only"
+                            onChange={(e) => setDocumentFile(e.target.files?.[0] ?? null)}
+                            disabled={isSubmitting}
+                          />
+                        </label>
+                      </div>
+                    </CardContent>
+                    <CardContent className="pt-0">
+                      <MagneticHover className="w-full" strength={0.14}>
+                        <Button
+                          type="submit"
+                          className="w-full glow-primary"
+                          disabled={isSubmitting}
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              {t("submitting")}
+                            </>
+                          ) : (
+                            t("submit")
+                          )}
+                        </Button>
+                      </MagneticHover>
+                    </CardContent>
+                  </form>
+                </Card>
+              </GlowCard>
+            </RevealSlide>
           )}
         </>
       )}

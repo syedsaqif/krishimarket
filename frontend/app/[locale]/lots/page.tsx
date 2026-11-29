@@ -14,7 +14,6 @@ import {
   QualityGrade,
   LotStatus,
   gradeBadgeClass,
-  formatINR,
   INDIAN_STATES,
   DISTRICTS_BY_STATE,
 } from "@/lib/market-types";
@@ -37,7 +36,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Loader2,
   Sprout,
   MapPin,
   Scale,
@@ -47,7 +45,18 @@ import {
   RotateCcw,
   ArrowRight,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
+import {
+  Counter,
+  FloatingShapes,
+  GlowCard,
+  MagneticHover,
+  RevealItem,
+  RevealSlide,
+  ScrollReveal,
+  Shimmer,
+} from "@/components/motion";
 
 interface LotFilters {
   commodity: string;
@@ -65,6 +74,41 @@ const EMPTY_FILTERS: LotFilters = {
   status: "available",
 };
 
+function LotsGridSkeleton() {
+  return (
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, idx) => (
+        <Card key={idx} className="overflow-hidden border-border/60 pt-0">
+          <Shimmer className="h-28 w-full rounded-none" />
+          <CardHeader className="pb-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-2 flex-1">
+                <Shimmer className="h-5 w-3/4" />
+                <Shimmer className="h-3.5 w-1/2" />
+              </div>
+              <Shimmer className="h-5 w-16 rounded-full" />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3 pt-0">
+            <div className="flex items-center gap-4">
+              <Shimmer className="h-4 w-20" />
+              <Shimmer className="h-4 w-24" />
+            </div>
+            <div className="flex items-center justify-between">
+              <Shimmer className="h-5 w-16 rounded-full" />
+              <Shimmer className="h-4 w-28" />
+            </div>
+            <div className="flex items-center justify-between border-t border-border/50 pt-3">
+              <Shimmer className="h-3.5 w-24" />
+              <Shimmer className="h-3.5 w-16" />
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 export default function BrowseLotsPage() {
   const t = useTranslations("lots.browse");
   const tLots = useTranslations("lots");
@@ -76,41 +120,51 @@ export default function BrowseLotsPage() {
   const [filters, setFilters] = useState<LotFilters>(EMPTY_FILTERS);
   const [applied, setApplied] = useState<LotFilters>(EMPTY_FILTERS);
 
-  const loadLots = useCallback(async (f: LotFilters) => {
-    setIsLoading(true);
-    try {
-      const params: Record<string, string> = {};
-      if (f.commodity.trim()) params.commodity = f.commodity.trim();
-      if (f.state) params.state = f.state;
-      if (f.district) params.district = f.district;
-      if (f.quality_grade) params.quality_grade = f.quality_grade;
-      if (f.status) params.status = f.status;
-      const data = await apiFetch<Lot[]>("/lots", { params });
-      setLots(data);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("loadFailed");
-      toast.error(msg);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [t]);
+  const loadLots = useCallback(
+    async (f: LotFilters) => {
+      setIsLoading(true);
+      try {
+        const params: Record<string, string> = {};
+        if (f.commodity.trim()) params.commodity = f.commodity.trim();
+        if (f.state) params.state = f.state;
+        if (f.district) params.district = f.district;
+        if (f.quality_grade) params.quality_grade = f.quality_grade;
+        if (f.status) params.status = f.status;
+        const data = await apiFetch<Lot[]>("/lots", { params });
+        setLots(data);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("loadFailed");
+        toast.error(msg);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [t]
+  );
 
   useEffect(() => {
     loadLots(applied);
   }, [applied, loadLots]);
-
-
 
   const availableDistricts = useMemo(() => {
     const list = filters.state ? DISTRICTS_BY_STATE[filters.state] ?? [] : [];
     return list;
   }, [filters.state]);
 
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (applied.commodity.trim()) count++;
+    if (applied.state) count++;
+    if (applied.district) count++;
+    if (applied.quality_grade) count++;
+    if (applied.status && applied.status !== "available") count++;
+    return count;
+  }, [applied]);
+
   const onApply = () => {
     setApplied({
       ...filters,
-      district:
-        filters.state === applied.state ? filters.district : "",
+      district: filters.state === applied.state ? filters.district : "",
     });
   };
 
@@ -120,47 +174,60 @@ export default function BrowseLotsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       {/* CTA banner for visitors */}
       {!authLoading && !isAuthenticated && (
-        <section className="relative overflow-hidden rounded-xl border border-primary/20 bg-primary/5 p-5 sm:p-7">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1.5 min-w-0">
-              <h2 className="text-lg font-bold tracking-tight sm:text-xl">
-                {t("ctaTitle")}
-              </h2>
-              <p className="max-w-lg text-sm text-muted-foreground">
-                {t("ctaDesc")}
-              </p>
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                  {t("verifiedFarmers")}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Tag className="h-3.5 w-3.5 text-primary" />
-                  {t("fairPrices")}
-                </span>
+        <RevealSlide direction="down">
+          <section className="animated-gradient-border relative overflow-hidden rounded-2xl bg-card/85 p-5 sm:p-7 surface-elevated">
+            <FloatingShapes variant="ambient" />
+            <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1.5 min-w-0">
+                <h2 className="text-lg font-bold tracking-tight sm:text-xl">
+                  {t("ctaTitle")}
+                </h2>
+                <p className="max-w-lg text-sm text-muted-foreground">
+                  {t("ctaDesc")}
+                </p>
+                <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                    {t("verifiedFarmers")}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Tag className="h-3.5 w-3.5 text-accent" />
+                    {t("fairPrices")}
+                  </span>
+                </div>
               </div>
+              <MagneticHover>
+                <Button asChild size="default" className="shrink-0 glow-primary">
+                  <Link href="/register">
+                    {t("getStarted")}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </MagneticHover>
             </div>
-            <Button asChild size="default" className="shrink-0">
-              <Link href="/register">
-                {t("getStarted")}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        </section>
+          </section>
+        </RevealSlide>
       )}
 
       {/* Page heading */}
-      <div className="route-mast ">
-        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+      <div className="route-mast flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        {!isLoading && (
+          <div className="inline-flex items-center gap-2 self-start rounded-full border border-border/70 bg-card/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-sm">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>{t("found", { count: lots.length })}</span>
+          </div>
+        )}
       </div>
 
       {/* Filter card */}
-      <Card>
+      <Card className="surface-glass topographic-bg border-border/75">
         <CardContent className="pt-5">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
             <div className="space-y-1.5 lg:col-span-1">
@@ -170,7 +237,7 @@ export default function BrowseLotsPage() {
                 <Input
                   id="flt-commodity"
                   placeholder={t("commodityPlaceholder")}
-                  className="pl-9"
+                  className="pl-9 bg-card/85"
                   value={filters.commodity}
                   onChange={(e) =>
                     setFilters({ ...filters, commodity: e.target.value })
@@ -194,7 +261,7 @@ export default function BrowseLotsPage() {
                   })
                 }
               >
-                <SelectTrigger id="flt-state">
+                <SelectTrigger id="flt-state" className="bg-card/85">
                   <SelectValue placeholder={t("allStates")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -216,10 +283,12 @@ export default function BrowseLotsPage() {
                 }
                 disabled={!filters.state}
               >
-                <SelectTrigger id="flt-district">
+                <SelectTrigger id="flt-district" className="bg-card/85">
                   <SelectValue
                     placeholder={
-                      filters.state ? t("chooseDistrict") : t("chooseStateFirst")
+                      filters.state
+                        ? t("chooseDistrict")
+                        : t("chooseStateFirst")
                     }
                   />
                 </SelectTrigger>
@@ -250,7 +319,7 @@ export default function BrowseLotsPage() {
                   })
                 }
               >
-                <SelectTrigger id="flt-grade">
+                <SelectTrigger id="flt-grade" className="bg-card/85">
                   <SelectValue placeholder={t("anyGrade")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -272,7 +341,7 @@ export default function BrowseLotsPage() {
                   })
                 }
               >
-                <SelectTrigger id="flt-status">
+                <SelectTrigger id="flt-status" className="bg-card/85">
                   <SelectValue placeholder={t("anyStatus")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -285,9 +354,14 @@ export default function BrowseLotsPage() {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Button onClick={onApply}>
+            <Button onClick={onApply} className="shadow-sm">
               <Search className="h-4 w-4" />
               {t("applyFilters")}
+              {activeFilterCount > 0 && (
+                <span className="ml-1 rounded-full bg-primary-foreground/20 px-1.5 py-0.5 text-[11px] font-semibold">
+                  {activeFilterCount}
+                </span>
+              )}
             </Button>
             <Button variant="outline" onClick={onReset}>
               <RotateCcw className="h-4 w-4" />
@@ -305,7 +379,9 @@ export default function BrowseLotsPage() {
                 <span className="ml-1">· &ldquo;{applied.commodity}&rdquo;</span>
               ) : null}
               {applied.quality_grade ? (
-                <span className="ml-1">· {tLots("grade", { grade: applied.quality_grade })}</span>
+                <span className="ml-1">
+                  · {tLots("grade", { grade: applied.quality_grade })}
+                </span>
               ) : null}
             </span>
           </div>
@@ -314,17 +390,12 @@ export default function BrowseLotsPage() {
 
       {/* Results */}
       {isLoading ? (
-        <div className="flex min-h-[30vh] items-center justify-center">
-          <div className="flex items-center gap-3 text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span>{t("searching")}</span>
-          </div>
-        </div>
+        <LotsGridSkeleton />
       ) : lots.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-14 text-center">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-              <Sprout className="h-6 w-6 text-muted-foreground" />
+        <Card className="border-dashed">
+          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary animate-float">
+              <Sprout className="h-7 w-7" />
             </div>
             <h3 className="text-base font-semibold">{t("emptyTitle")}</h3>
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">
@@ -337,103 +408,128 @@ export default function BrowseLotsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ScrollReveal
+          stagger={0.06}
+          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {lots.map((lot) => {
             const farmerName = lot.farmer_name || t("unknownFarmer");
-            const location =
-              [lot.district, lot.state].filter(Boolean).join(", ");
+            const location = [lot.district, lot.state]
+              .filter(Boolean)
+              .join(", ");
+            const isGradeA = lot.quality_grade === "A";
+
             return (
-              <Link
-                key={lot.id}
-                href={`/lots/${lot.id}`}
-                className="group block min-w-0"
-              >
-                <Card className="h-full overflow-hidden transition-colors hover:border-primary/50">
-                  <LotCover lot={lot} />
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between gap-3 min-w-0">
-                      <div className="min-w-0 flex-1">
-                        <CardTitle className="truncate text-base group-hover:text-primary transition-colors">
-                          {lot.commodity}
-                        </CardTitle>
-                        <CardDescription className="mt-0.5 inline-flex items-center gap-1 text-xs truncate max-w-full">
-                          <Sprout className="h-3 w-3 shrink-0" />
-                          <span className="truncate">
-                            {lot.commodity}
-                            {lot.variety ? (
-                              <span className="text-muted-foreground/70"> · {lot.variety}</span>
-                            ) : null}
-                          </span>
-                        </CardDescription>
-                      </div>
-                      <Badge
-                        variant="secondary"
-                        className={`shrink-0 ${LOT_STATUS_STYLES[lot.status]}`}
-                      >
-                        {lot.status === "available"
-                          ? tLots("statusAvailable")
-                          : lot.status === "reserved"
-                          ? tLots("statusReserved")
-                          : tLots("statusSold")}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3 pt-0">
-                    {/* Qty + Price */}
-                    <div className="flex items-center gap-4 text-sm">
-                      <div className="flex items-center gap-1.5 text-muted-foreground">
-                        <Scale className="h-3.5 w-3.5 shrink-0" />
-                        <span>
-                          <span className="font-medium text-foreground">
-                            {lot.quantity_kg}
-                          </span>{" "}
-                          {tCommon("kg")}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-muted-foreground">
-                        <Tag className="h-3.5 w-3.5 shrink-0" />
-                        <span>
-                          <span className="font-semibold text-primary">
-                            {formatINR(lot.asking_price_per_kg)}
-                          </span>
-                          <span className="ml-0.5 text-xs">{tCommon("perKg")}</span>
-                        </span>
-                      </div>
-                    </div>
+              <RevealItem key={lot.id}>
+                <Link href={`/lots/${lot.id}`} className="group block h-full min-w-0">
+                  <GlowCard
+                    className="h-full surface-elevated"
+                    glowColor={
+                      isGradeA
+                        ? "hsl(var(--primary) / 0.14)"
+                        : "hsl(var(--accent) / 0.12)"
+                    }
+                  >
+                    <Card className="h-full border-0 bg-transparent shadow-none pt-0">
+                      <LotCover lot={lot} />
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start justify-between gap-3 min-w-0">
+                          <div className="min-w-0 flex-1">
+                            <CardTitle className="truncate text-base group-hover:text-primary transition-colors">
+                              {lot.commodity}
+                            </CardTitle>
+                            <CardDescription className="mt-0.5 inline-flex items-center gap-1 text-xs truncate max-w-full">
+                              <Sprout className="h-3 w-3 shrink-0 text-primary/80" />
+                              <span className="truncate">
+                                {lot.commodity}
+                                {lot.variety ? (
+                                  <span className="text-muted-foreground/75">
+                                    {" "}
+                                    · {lot.variety}
+                                  </span>
+                                ) : null}
+                              </span>
+                            </CardDescription>
+                          </div>
+                          <Badge
+                            variant="secondary"
+                            className={`shrink-0 ${LOT_STATUS_STYLES[lot.status]}`}
+                          >
+                            {lot.status === "available"
+                              ? tLots("statusAvailable")
+                              : lot.status === "reserved"
+                              ? tLots("statusReserved")
+                              : tLots("statusSold")}
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-3 pt-0">
+                        {/* Qty + Price */}
+                        <div className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-secondary/30 px-3 py-2 text-sm">
+                          <div className="flex items-center gap-1.5 text-muted-foreground">
+                            <Scale className="h-3.5 w-3.5 shrink-0" />
+                            <span>
+                              <span className="font-semibold text-foreground">
+                                <Counter value={Number(lot.quantity_kg)} duration={0.75} />
+                              </span>{" "}
+                              {tCommon("kg")}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1 text-muted-foreground">
+                            <Tag className="h-3.5 w-3.5 shrink-0 text-primary" />
+                            <span>
+                              <span className="font-bold text-primary">
+                                <Counter
+                                  value={Number(lot.asking_price_per_kg)}
+                                  prefix="₹"
+                                  duration={0.85}
+                                />
+                              </span>
+                              <span className="ml-0.5 text-xs">
+                                {tCommon("perKg")}
+                              </span>
+                            </span>
+                          </div>
+                        </div>
 
-                    {/* Grade + Location */}
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <Badge
-                        variant="outline"
-                        className={`${gradeBadgeClass(lot.quality_grade)} shrink-0`}
-                      >
-                        {tLots("grade", { grade: lot.quality_grade })}
-                      </Badge>
-                      {location ? (
-                        <span className="inline-flex items-center gap-1 text-muted-foreground min-w-0">
-                          <MapPin className="h-3 w-3 shrink-0" />
-                          <span className="truncate">{location}</span>
-                        </span>
-                      ) : null}
-                    </div>
+                        {/* Grade + Location */}
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <Badge
+                            variant="outline"
+                            className={`${gradeBadgeClass(lot.quality_grade)} shrink-0 gap-1`}
+                          >
+                            {isGradeA && (
+                              <Sparkles className="h-2.5 w-2.5 text-emerald-600" />
+                            )}
+                            {tLots("grade", { grade: lot.quality_grade })}
+                          </Badge>
+                          {location ? (
+                            <span className="inline-flex items-center gap-1 text-muted-foreground min-w-0">
+                              <MapPin className="h-3 w-3 shrink-0" />
+                              <span className="truncate">{location}</span>
+                            </span>
+                          ) : null}
+                        </div>
 
-                    {/* Farmer + View link */}
-                    <div className="flex items-center justify-between border-t border-border/50 pt-3 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1.5 min-w-0">
-                        <User className="h-3 w-3 shrink-0" />
-                        <span className="truncate">{farmerName}</span>
-                      </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 font-medium text-primary">
-                        {t("viewLot")}
-                        <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
+                        {/* Farmer + View link */}
+                        <div className="flex items-center justify-between border-t border-border/50 pt-3 text-xs text-muted-foreground">
+                          <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <User className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{farmerName}</span>
+                          </span>
+                          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-primary">
+                            {t("viewLot")}
+                            <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-1" />
+                          </span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </GlowCard>
+                </Link>
+              </RevealItem>
             );
           })}
-        </div>
+        </ScrollReveal>
       )}
     </div>
   );

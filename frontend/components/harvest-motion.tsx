@@ -1,24 +1,22 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import type { ReactNode } from "react";
 
 export function HarvestMotion({ children }: { children: ReactNode }) {
-  const root = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
 
-  useEffect(() => {
-    const container = root.current;
-    if (!container || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add("harvest-visible");
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.12 });
-    container.querySelectorAll("[data-reveal]").forEach(panel => observer.observe(panel));
+  if (prefersReduced) {
+    return <div>{children}</div>;
+  }
 
-    return () => observer.disconnect();
-  }, []);
-
-  return <div ref={root}>{children}</div>;
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
 }

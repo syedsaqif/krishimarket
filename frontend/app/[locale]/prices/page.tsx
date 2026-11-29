@@ -2,8 +2,10 @@
 
 import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
-  LineChart,
+  ComposedChart,
+  Area,
   Line,
   XAxis,
   YAxis,
@@ -40,6 +42,13 @@ import {
   Square,
   Languages,
 } from "lucide-react";
+import {
+  Counter,
+  FloatingShapes,
+  GlowCard,
+  MagneticHover,
+  Shimmer,
+} from "@/components/motion";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -82,7 +91,7 @@ interface ForecastResponse {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Shared commodities list                                            */
+/*  Shared commodities & quick presets                                 */
 /* ------------------------------------------------------------------ */
 
 const COMMODITIES = [
@@ -123,20 +132,12 @@ const COMMODITIES = [
   "Capsicum",
 ];
 
-/* ------------------------------------------------------------------ */
-/*  Skeleton primitives                                                */
-/* ------------------------------------------------------------------ */
-
-function Skeleton({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn(
-        "animate-pulse rounded-md bg-muted",
-        className
-      )}
-    />
-  );
-}
+const POPULAR_MANDIS = [
+  { commodity: "Wheat", state: "Punjab", district: "Ludhiana" },
+  { commodity: "Onion", state: "Maharashtra", district: "Nashik" },
+  { commodity: "Potato", state: "Uttar Pradesh", district: "Agra" },
+  { commodity: "Tomato", state: "Maharashtra", district: "Pune" },
+];
 
 /* ------------------------------------------------------------------ */
 /*  Custom Recharts tooltip                                            */
@@ -154,21 +155,29 @@ function ChartTooltip({
   const t = useTranslations("common");
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border bg-card px-3 py-2 shadow-xl ring-1 ring-foreground/5 backdrop-blur-sm">
-      <p className="mb-1 text-xs font-medium text-muted-foreground">{label}</p>
+    <motion.div
+      initial={{ opacity: 0, scale: 0.94, y: 4 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.16 }}
+      className="rounded-xl border border-border/80 bg-card/95 px-3.5 py-2.5 shadow-xl ring-1 ring-foreground/5 backdrop-blur-md"
+    >
+      <p className="mb-1.5 text-xs font-medium text-muted-foreground">{label}</p>
       {payload.map((p) => (
         <div key={p.dataKey} className="flex items-center gap-2 text-sm">
           <span
-            className="inline-block h-2 w-2 rounded-full"
-            style={{ backgroundColor: p.stroke }}
+            className="inline-block h-2.5 w-2.5 rounded-full"
+            style={{ backgroundColor: p.stroke || "hsl(var(--chart-1))" }}
           />
-          <span className="font-semibold text-foreground">
+          <span className="text-xs capitalize text-muted-foreground">
+            {p.dataKey === "predicted" ? "Forecast:" : "Actual:"}
+          </span>
+          <span className="font-semibold tabular-nums text-foreground">
             {formatINR(p.value)}
             {t("perQuintal")}
           </span>
         </div>
       ))}
-    </div>
+    </motion.div>
   );
 }
 
@@ -178,37 +187,32 @@ function ChartTooltip({
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6 animate-in fade-in-0 duration-500">
-      {/* Recommendation card skeleton */}
-      <Card className="overflow-hidden">
-        <div className="relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-muted/60 to-muted/30" />
-          <CardContent className="relative p-6 md:p-8">
-            <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-              <div className="space-y-4 flex-1">
-                <div className="flex items-center gap-3">
-                  <Skeleton className="h-8 w-28 rounded-full" />
-                  <Skeleton className="h-5 w-20 rounded-full" />
-                </div>
-                <Skeleton className="h-12 w-48" />
-                <Skeleton className="h-5 w-full max-w-md" />
-                <Skeleton className="h-5 w-3/4 max-w-sm" />
+    <div className="space-y-6">
+      <Card className="overflow-hidden border-border/70">
+        <CardContent className="p-6 md:p-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+            <div className="space-y-4 flex-1">
+              <div className="flex items-center gap-3">
+                <Shimmer className="h-8 w-28 rounded-full" />
+                <Shimmer className="h-6 w-32 rounded-full" />
               </div>
-              <div className="flex gap-4">
-                <Skeleton className="h-24 w-36 rounded-xl" />
-                <Skeleton className="h-24 w-36 rounded-xl" />
-              </div>
+              <Shimmer className="h-12 w-56" />
+              <Shimmer className="h-5 w-full max-w-md" />
+              <Shimmer className="h-5 w-3/4 max-w-sm" />
             </div>
-          </CardContent>
-        </div>
+            <div className="flex gap-4">
+              <Shimmer className="h-28 w-40 rounded-xl" />
+              <Shimmer className="h-28 w-40 rounded-xl" />
+            </div>
+          </div>
+        </CardContent>
       </Card>
-      {/* Chart skeleton */}
       <Card>
         <CardHeader>
-          <Skeleton className="h-5 w-48" />
+          <Shimmer className="h-5 w-48" />
         </CardHeader>
         <CardContent>
-          <Skeleton className="h-80 w-full rounded-xl" />
+          <Shimmer className="h-80 w-full rounded-xl" />
         </CardContent>
       </Card>
     </div>
@@ -221,9 +225,9 @@ function DashboardSkeleton() {
 
 function InsufficientDataState() {
   return (
-    <Card className="border-dashed">
+    <Card className="border-dashed border-border/80 surface-glass">
       <CardContent className="flex flex-col items-center justify-center py-16 px-6 text-center">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/15 text-accent ring-1 ring-accent/20">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/15 text-accent ring-1 ring-accent/25 animate-float">
           <AlertCircle className="h-8 w-8" />
         </div>
         <h3 className="text-lg font-semibold tracking-tight">
@@ -234,8 +238,8 @@ function InsufficientDataState() {
           selected region to generate a meaningful forecast. Try selecting a
           different commodity, state, or district.
         </p>
-        <div className="mt-6 flex items-center gap-2 rounded-lg bg-muted px-4 py-2 text-xs text-muted-foreground">
-          <Sparkles className="h-3.5 w-3.5" />
+        <div className="mt-6 flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-xs text-muted-foreground">
+          <Sparkles className="h-3.5 w-3.5 text-accent" />
           Tip: Major crops in large agricultural states have the best coverage
         </div>
       </CardContent>
@@ -252,37 +256,55 @@ function PredictionBlock({
   price,
   delta,
   icon: Icon,
+  delay = 0,
 }: {
   label: string;
   price: number;
   delta: number;
   icon: React.ElementType;
+  delay?: number;
 }) {
   const isUp = delta >= 0;
+  const prefersReduced = useReducedMotion();
+
   return (
-    <div className="flex flex-col items-start gap-1 rounded-xl border border-border/70 bg-card/80 backdrop-blur-sm px-4 py-3 min-w-[140px] transition-all hover:shadow-sm">
-      <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-        <Icon className="h-3 w-3" />
-        {label}
-      </span>
-      <span className="text-xl font-bold tracking-tight text-foreground">
-        {formatINR(price)}
-      </span>
-      <span
-        className={cn(
-          "flex items-center gap-0.5 text-xs font-semibold",
-          isUp ? "text-primary" : "text-destructive"
-        )}
+    <motion.div
+      initial={prefersReduced ? false : { opacity: 0, scale: 0.92, y: 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      className="min-w-[152px] flex-1 sm:flex-initial"
+    >
+      <GlowCard
+        className="px-4 py-3.5 bg-card/85 backdrop-blur-md"
+        glowColor={isUp ? "hsl(var(--primary) / 0.16)" : "hsl(var(--destructive) / 0.14)"}
       >
-        {isUp ? (
-          <TrendingUp className="h-3 w-3" />
-        ) : (
-          <TrendingDown className="h-3 w-3" />
-        )}
-        {isUp ? "+" : ""}
-        {delta.toFixed(1)}%
-      </span>
-    </div>
+        <div className="flex flex-col items-start gap-1">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <Icon className="h-3.5 w-3.5 text-accent" />
+            {label}
+          </span>
+          <span className="text-2xl font-bold tracking-tight text-foreground">
+            <Counter value={price} prefix="₹" duration={1.05} />
+          </span>
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
+              isUp
+                ? "bg-primary/10 text-primary"
+                : "bg-destructive/10 text-destructive"
+            )}
+          >
+            {isUp ? (
+              <TrendingUp className="h-3 w-3" />
+            ) : (
+              <TrendingDown className="h-3 w-3" />
+            )}
+            {isUp ? "+" : ""}
+            {delta.toFixed(1)}%
+          </span>
+        </div>
+      </GlowCard>
+    </motion.div>
   );
 }
 
@@ -292,6 +314,7 @@ function PredictionBlock({
 
 export default function PriceDiscoveryPage() {
   const t = useTranslations("common");
+  const prefersReduced = useReducedMotion();
 
   /* ---------- filter state ---------- */
   const [commodity, setCommodity] = useState("");
@@ -321,7 +344,6 @@ export default function PriceDiscoveryPage() {
   const speechSessionRef = useRef(0);
 
   useEffect(() => {
-    // Restore language preference from localStorage
     try {
       const saved = localStorage.getItem("krishimarket_tts_lang");
       if (saved && ["en", "hi", "mr", "bn"].includes(saved)) {
@@ -341,50 +363,61 @@ export default function PriceDiscoveryPage() {
   );
 
   /* ---------- fetch handler ---------- */
-  const handleSearch = useCallback(async () => {
-    if (!commodity || !state || !district) return;
+  const runSearch = useCallback(
+    async (c: string, s: string, d: string) => {
+      if (!c || !s || !d) return;
 
-    if (typeof window !== "undefined" && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
-    speechSessionRef.current += 1;
-    setIsSpeaking(false);
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+      speechSessionRef.current += 1;
+      setIsSpeaking(false);
 
-    setLoading(true);
-    setError(null);
-    setPrices(null);
-    setForecast(null);
-    setSearched(true);
-    try {
-      const [rawPriceData, forecastData] = await Promise.all([
-        apiFetch<BackendPriceRecord[]>("/prices", {
-          params: { commodity, state, district, days: 30 },
-        }),
-        apiFetch<ForecastResponse>("/forecast", {
-          params: { commodity, state, district },
-        }),
-      ]);
-      // Map backend arrival_date → date for the chart
-      const priceData: PriceRecord[] = rawPriceData
-        .filter((r) => r.arrival_date && r.modal_price != null)
-        .map((r) => ({
-          date: r.arrival_date,
-          modal_price: r.modal_price!,
-          min_price: r.min_price,
-          max_price: r.max_price,
-        }))
-        .sort((a, b) => a.date.localeCompare(b.date));
-      setPrices(priceData);
-      setMarketLabel([commodity, district, state].join(", "));
-      setForecast(forecastData);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : t("somethingWrong")
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [commodity, state, district, t]);
+      setLoading(true);
+      setError(null);
+      setPrices(null);
+      setForecast(null);
+      setSearched(true);
+      try {
+        const [rawPriceData, forecastData] = await Promise.all([
+          apiFetch<BackendPriceRecord[]>("/prices", {
+            params: { commodity: c, state: s, district: d, days: 30 },
+          }),
+          apiFetch<ForecastResponse>("/forecast", {
+            params: { commodity: c, state: s, district: d },
+          }),
+        ]);
+        const priceData: PriceRecord[] = rawPriceData
+          .filter((r) => r.arrival_date && r.modal_price != null)
+          .map((r) => ({
+            date: r.arrival_date,
+            modal_price: r.modal_price!,
+            min_price: r.min_price,
+            max_price: r.max_price,
+          }))
+          .sort((a, b) => a.date.localeCompare(b.date));
+        setPrices(priceData);
+        setMarketLabel([c, d, s].join(", "));
+        setForecast(forecastData);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : t("somethingWrong"));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [t]
+  );
+
+  const handleSearch = useCallback(() => {
+    runSearch(commodity, state, district);
+  }, [commodity, state, district, runSearch]);
+
+  const applyPreset = (preset: (typeof POPULAR_MANDIS)[number]) => {
+    setCommodity(preset.commodity);
+    setState(preset.state);
+    setDistrict(preset.district);
+    runSearch(preset.commodity, preset.state, preset.district);
+  };
 
   /* ---------- speech helpers ---------- */
   const stopSpeaking = useCallback(() => {
@@ -395,64 +428,67 @@ export default function PriceDiscoveryPage() {
     setIsSpeaking(false);
   }, []);
 
-  const speakWebSpeech = useCallback((textToSpeak: string) => {
-    if (typeof window === "undefined" || !window.speechSynthesis) {
-      setIsSpeaking(false);
-      return;
-    }
-
-    const session = ++speechSessionRef.current;
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(textToSpeak);
-      const voices = window.speechSynthesis.getVoices();
-      const targetLanguage = `${ttsLang}-IN`.toLowerCase();
-      const targetVoice =
-        voices.find((voice) => voice.lang.toLowerCase() === targetLanguage) ||
-        voices.find((voice) =>
-          voice.lang.toLowerCase().startsWith(`${ttsLang.toLowerCase()}-`)
-        );
-      const isIndianLanguage = ttsLang === "hi" || ttsLang === "mr";
-      const englishVoice =
-        voices.find((voice) => voice.lang.toLowerCase() === "en-in") ||
-        voices.find((voice) => voice.lang.toLowerCase().startsWith("en-"));
-      const selectedVoice = targetVoice || (isIndianLanguage ? englishVoice : targetVoice);
-
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
-        utterance.lang = selectedVoice.lang;
-      } else {
-        utterance.lang = isIndianLanguage ? "en-US" : targetLanguage;
+  const speakWebSpeech = useCallback(
+    (textToSpeak: string) => {
+      if (typeof window === "undefined" || !window.speechSynthesis) {
+        setIsSpeaking(false);
+        return;
       }
 
-      if (isIndianLanguage && !targetVoice) {
-        const languageName = ttsLang === "hi" ? "Hindi" : "Marathi";
-        setVoiceNotice(
-          `${languageName} voice not available on this browser/device, using English`
-        );
-      } else {
-        setVoiceNotice(null);
+      const session = ++speechSessionRef.current;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        const voices = window.speechSynthesis.getVoices();
+        const targetLanguage = `${ttsLang}-IN`.toLowerCase();
+        const targetVoice =
+          voices.find((voice) => voice.lang.toLowerCase() === targetLanguage) ||
+          voices.find((voice) =>
+            voice.lang.toLowerCase().startsWith(`${ttsLang.toLowerCase()}-`)
+          );
+        const isIndianLanguage = ttsLang === "hi" || ttsLang === "mr";
+        const englishVoice =
+          voices.find((voice) => voice.lang.toLowerCase() === "en-in") ||
+          voices.find((voice) => voice.lang.toLowerCase().startsWith("en-"));
+        const selectedVoice =
+          targetVoice || (isIndianLanguage ? englishVoice : targetVoice);
+
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+          utterance.lang = selectedVoice.lang;
+        } else {
+          utterance.lang = isIndianLanguage ? "en-US" : targetLanguage;
+        }
+
+        if (isIndianLanguage && !targetVoice) {
+          const languageName = ttsLang === "hi" ? "Hindi" : "Marathi";
+          setVoiceNotice(
+            `${languageName} voice not available on this browser/device, using English`
+          );
+        } else {
+          setVoiceNotice(null);
+        }
+
+        utterance.onend = () => {
+          if (speechSessionRef.current === session) setIsSpeaking(false);
+        };
+        utterance.onerror = () => {
+          if (speechSessionRef.current === session) setIsSpeaking(false);
+        };
+        setIsSpeaking(true);
+        console.info("[tts] Web Speech path fired", {
+          requestedLanguage: ttsLang,
+          selectedVoice: selectedVoice?.lang || "browser default",
+          translated: false,
+        });
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        setIsSpeaking(false);
       }
+    },
+    [ttsLang]
+  );
 
-      utterance.onend = () => {
-        if (speechSessionRef.current === session) setIsSpeaking(false);
-      };
-      utterance.onerror = () => {
-        if (speechSessionRef.current === session) setIsSpeaking(false);
-      };
-      setIsSpeaking(true);
-      console.info("[tts] Web Speech path fired", {
-        requestedLanguage: ttsLang,
-        selectedVoice: selectedVoice?.lang || "browser default",
-        translated: false,
-      });
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setIsSpeaking(false);
-    }
-  }, [ttsLang]);
-
-  /* ---------- speech handler ---------- */
   const handleSpeak = useCallback(() => {
     if (!forecast) return;
 
@@ -466,15 +502,17 @@ export default function PriceDiscoveryPage() {
     speakWebSpeech(text);
   }, [commodity, forecast, isSpeaking, speakWebSpeech, stopSpeaking]);
 
-  /* ---------- language change handler ---------- */
-  const handleLangChange = useCallback((lang: string) => {
-    stopSpeaking();
-    setVoiceNotice(null);
-    setTtsLang(lang);
-    try {
-      localStorage.setItem("krishimarket_tts_lang", lang);
-    } catch {}
-  }, [stopSpeaking]);
+  const handleLangChange = useCallback(
+    (lang: string) => {
+      stopSpeaking();
+      setVoiceNotice(null);
+      setTtsLang(lang);
+      try {
+        localStorage.setItem("krishimarket_tts_lang", lang);
+      } catch {}
+    },
+    [stopSpeaking]
+  );
 
   /* ---------- chart data: merge actual + predicted ---------- */
   const chartData = useMemo(() => {
@@ -490,7 +528,6 @@ export default function PriceDiscoveryPage() {
       predicted: undefined as number | undefined,
     }));
 
-    // chart_points from backend includes historical + predicted — we only want the 2 future predicted points
     const forecastPts = forecast?.chart_points ?? [];
     const lastActualDate = actual.length
       ? actual[actual.length - 1].fullDate
@@ -500,7 +537,6 @@ export default function PriceDiscoveryPage() {
       (fp) => fp.date > lastActualDate
     );
 
-    // Bridge: duplicate the last actual point so the predicted line visually connects
     if (actual.length > 0 && predictedOnly.length > 0) {
       const bridge = { ...actual[actual.length - 1] };
       bridge.predicted = bridge.actual;
@@ -524,30 +560,32 @@ export default function PriceDiscoveryPage() {
   const isInsufficient = forecast?.status === "insufficient_data";
   const canSearch = commodity && state && district;
 
-  /* ---------- recommendation badge styles ---------- */
+  /* ---------- recommendation styles ---------- */
   const recStyles =
     forecast?.recommendation === "sell_now"
       ? {
-          gradient: "from-primary/15 via-primary/5 to-transparent",
-          badge: "bg-primary text-primary-foreground shadow-primary/20",
-          glow: "shadow-primary/5",
-          ring: "ring-primary/25",
+          gradient:
+            "from-emerald-500/14 via-primary/8 to-amber-400/12",
+          badge: "bg-primary text-primary-foreground shadow-md",
           label: "SELL NOW",
-          icon: <TrendingUp className="h-5 w-5" />,
+          icon: <TrendingUp className="h-4 w-4" />,
         }
       : {
-          gradient: "from-accent/20 via-accent/5 to-transparent",
-          badge: "bg-accent text-accent-foreground shadow-accent/20",
-          glow: "shadow-accent/5",
-          ring: "ring-accent/25",
+          gradient:
+            "from-amber-500/16 via-accent/10 to-orange-500/12",
+          badge: "bg-accent text-accent-foreground shadow-md",
           label: "HOLD",
-          icon: <Clock className="h-5 w-5" />,
+          icon: <Clock className="h-4 w-4" />,
         };
 
   return (
     <div className="space-y-6 pb-12">
       {/* ===== Page header ===== */}
-      <div className="route-mast space-y-1">
+      <div className="route-mast space-y-1.5">
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-3 py-1 text-xs font-medium text-primary mb-2">
+          <Sparkles className="h-3.5 w-3.5 text-accent" />
+          AI Market Intelligence
+        </div>
         <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
           <BarChart3 className="h-6 w-6 text-primary" />
           Mandi prices
@@ -558,14 +596,14 @@ export default function PriceDiscoveryPage() {
       </div>
 
       {/* ===== Filter row ===== */}
-      <Card>
-        <CardContent className="p-4">
+      <Card className="surface-glass topographic-bg border-border/75">
+        <CardContent className="p-4 sm:p-5 space-y-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
             {/* Commodity */}
             <div className="flex flex-col gap-1.5 flex-1 min-w-[180px]">
               <Label htmlFor="price-commodity">{t("commodity")}</Label>
               <Select value={commodity} onValueChange={setCommodity}>
-                <SelectTrigger id="price-commodity" className="w-full h-9">
+                <SelectTrigger id="price-commodity" className="w-full h-10 bg-card/85">
                   <SelectValue placeholder="Select commodity" />
                 </SelectTrigger>
                 <SelectContent>
@@ -588,7 +626,7 @@ export default function PriceDiscoveryPage() {
                   setDistrict("");
                 }}
               >
-                <SelectTrigger id="price-state" className="w-full h-9">
+                <SelectTrigger id="price-state" className="w-full h-10 bg-card/85">
                   <SelectValue placeholder="Select state" />
                 </SelectTrigger>
                 <SelectContent>
@@ -609,7 +647,7 @@ export default function PriceDiscoveryPage() {
                 onValueChange={setDistrict}
                 disabled={!state}
               >
-                <SelectTrigger id="price-district" className="w-full h-9">
+                <SelectTrigger id="price-district" className="w-full h-10 bg-card/85">
                   <SelectValue
                     placeholder={
                       state ? "Select district" : "Choose a state first"
@@ -627,20 +665,51 @@ export default function PriceDiscoveryPage() {
             </div>
 
             {/* Search */}
-            <Button
-              size="lg"
-              disabled={!canSearch || loading}
-              onClick={handleSearch}
-              className="h-9 gap-2 px-5 shadow-sm"
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Search className="h-4 w-4" />
-              )}
-              {t("search")}
-            </Button>
-            </div>
+            <MagneticHover strength={0.18}>
+              <Button
+                size="lg"
+                disabled={!canSearch || loading}
+                onClick={handleSearch}
+                className={cn(
+                  "h-10 gap-2 px-6 shadow-sm transition-all",
+                  canSearch && !loading && "glow-primary ring-2 ring-primary/25"
+                )}
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
+                {t("search")}
+              </Button>
+            </MagneticHover>
+          </div>
+
+          {/* Quick-pick mandis */}
+          <div className="flex flex-wrap items-center gap-2 border-t border-border/50 pt-3 text-xs">
+            <span className="text-muted-foreground font-medium">Popular mandis:</span>
+            {POPULAR_MANDIS.map((preset) => {
+              const active =
+                commodity === preset.commodity &&
+                state === preset.state &&
+                district === preset.district;
+              return (
+                <button
+                  key={`${preset.commodity}-${preset.district}`}
+                  type="button"
+                  onClick={() => applyPreset(preset)}
+                  className={cn(
+                    "rounded-full border px-3 py-1 transition-all duration-200 hover:-translate-y-0.5",
+                    active
+                      ? "border-primary bg-primary/12 text-primary font-semibold"
+                      : "border-border/70 bg-card/75 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                  )}
+                >
+                  {preset.commodity} · {preset.district}
+                </button>
+              );
+            })}
+          </div>
         </CardContent>
       </Card>
 
@@ -649,7 +718,7 @@ export default function PriceDiscoveryPage() {
 
       {/* ===== Error ===== */}
       {error && !loading && (
-        <Card className="border-destructive/30">
+        <Card className="border-destructive/35 bg-destructive/5">
           <CardContent className="flex items-center gap-3 py-4">
             <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
             <p className="text-sm text-destructive">{error}</p>
@@ -661,41 +730,61 @@ export default function PriceDiscoveryPage() {
       {!loading && !error && isInsufficient && <InsufficientDataState />}
 
       {/* ===== Results ===== */}
-      {!loading &&
-        !error &&
-        forecast &&
-        !isInsufficient && (
-          <div className="space-y-6 animate-in fade-in-0 slide-in-from-bottom-4 duration-500">
-            {/* ---------- Recommendation card ---------- */}
-            <Card
-              className={cn(
-                "overflow-hidden ring-1 transition-shadow",
-                "border-border"
-              )}
-            >
-              <div className="relative">
+      <AnimatePresence mode="wait">
+        {!loading && !error && forecast && !isInsufficient && (
+          <motion.div
+            key={marketLabel}
+            initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-6"
+          >
+            {/* ---------- AI Recommendation Card ---------- */}
+            <Card className="animated-gradient-border relative overflow-hidden border-border/80 surface-elevated">
+              <div
+                aria-hidden="true"
+                className={cn(
+                  "pointer-events-none absolute inset-0 bg-gradient-to-br opacity-85 animate-gradient-shift",
+                  recStyles.gradient
+                )}
+                style={{ backgroundSize: "200% 200%" }}
+              />
+              <FloatingShapes variant="ambient" />
+
+              <div className="relative z-10">
                 <CardContent className="relative p-6 md:p-8">
                   <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
                     {/* Left — badge + current price + reason */}
-                    <div className="space-y-3 flex-1">
+                    <div className="space-y-4 flex-1">
                       <div className="flex flex-wrap items-center gap-3">
-                        <span
+                        <motion.span
+                          initial={prefersReduced ? false : { scale: 0.82, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 360,
+                            damping: 22,
+                          }}
                           className={cn(
-                            "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm tracking-wide",
+                            "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold tracking-wide",
                             recStyles.badge
                           )}
                         >
                           {recStyles.icon}
                           {recStyles.label}
-                        </span>
-                        <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        </motion.span>
+
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-card/85 px-3 py-1 text-[11px] font-medium text-foreground backdrop-blur-sm">
+                          <Sparkles className="h-3 w-3 text-accent animate-pulse" />
                           AI Recommendation
                         </span>
+
                         {/* Language picker */}
                         <Select value={ttsLang} onValueChange={handleLangChange}>
                           <SelectTrigger
                             id="tts-lang-picker"
-                            className="h-8 w-auto gap-1 rounded-full border px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                            className="h-8 w-auto gap-1 rounded-full border bg-card/80 px-2.5 text-xs text-muted-foreground hover:text-foreground backdrop-blur-sm"
                             aria-label="Select audio language"
                           >
                             <Languages className="h-3.5 w-3.5" />
@@ -709,21 +798,43 @@ export default function PriceDiscoveryPage() {
                           </SelectContent>
                         </Select>
 
-                        {/* Speaker button */}
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
-                          onClick={handleSpeak}
-                          title={isSpeaking ? "Stop speaking" : "Read aloud"}
-                          aria-label={isSpeaking ? "Stop speaking" : "Read aloud"}
-                        >
-                          {isSpeaking ? (
-                            <Square className="h-4 w-4 fill-current text-destructive" />
-                          ) : (
-                            <Volume2 className="h-4 w-4" />
+                        {/* Speaker button + animated waveform */}
+                        <div className="inline-flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className={cn(
+                              "h-8 w-8 rounded-full bg-card/80 text-muted-foreground hover:text-foreground backdrop-blur-sm transition-all",
+                              isSpeaking && "border-destructive/50 ring-2 ring-destructive/20"
+                            )}
+                            onClick={handleSpeak}
+                            title={isSpeaking ? "Stop speaking" : "Read aloud"}
+                            aria-label={isSpeaking ? "Stop speaking" : "Read aloud"}
+                          >
+                            {isSpeaking ? (
+                              <Square className="h-3.5 w-3.5 fill-current text-destructive" />
+                            ) : (
+                              <Volume2 className="h-4 w-4" />
+                            )}
+                          </Button>
+                          {isSpeaking && (
+                            <span className="inline-flex items-end gap-0.5 h-4" aria-hidden="true">
+                              {[0, 0.15, 0.3, 0.1].map((d, i) => (
+                                <motion.span
+                                  key={i}
+                                  className="w-0.5 rounded-full bg-primary"
+                                  animate={{ height: ["4px", "14px", "6px", "12px"] }}
+                                  transition={{
+                                    duration: 0.75,
+                                    repeat: Infinity,
+                                    delay: d,
+                                  }}
+                                />
+                              ))}
+                            </span>
                           )}
-                        </Button>
+                        </div>
+
                         {voiceNotice && (
                           <span className="text-[11px] text-muted-foreground">
                             {voiceNotice}
@@ -731,23 +842,28 @@ export default function PriceDiscoveryPage() {
                         )}
                       </div>
 
-                      <div className="space-y-0.5">
-                        <h2 className="font-display text-xl">{marketLabel}</h2>
+                      <div className="space-y-1">
+                        <h2 className="font-display text-xl sm:text-2xl">{marketLabel}</h2>
                         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                           <IndianRupee className="h-3 w-3" />
                           Current Modal Price
                         </p>
-                        <p className="forecast-quote text-4xl font-extrabold tracking-tight">
-                          {formatINR(forecast.current_price)}
-                          <span className="ml-1 text-base font-normal text-muted-foreground">
+                        <p className="forecast-quote text-4xl sm:text-5xl font-extrabold tracking-tight">
+                          <Counter value={forecast.current_price} prefix="₹" duration={1.1} />
+                          <span className="ml-1.5 text-base font-normal text-muted-foreground">
                             {t("perQuintal")}
                           </span>
                         </p>
                       </div>
 
-                      <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">
+                      <motion.p
+                        initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2, duration: 0.45 }}
+                        className="max-w-lg text-sm leading-relaxed text-muted-foreground bg-card/55 rounded-lg border border-border/50 px-3.5 py-2.5 backdrop-blur-sm"
+                      >
                         {forecast.reason}
-                      </p>
+                      </motion.p>
                     </div>
 
                     {/* Right — prediction stat blocks */}
@@ -762,6 +878,7 @@ export default function PriceDiscoveryPage() {
                           100
                         }
                         icon={CalendarDays}
+                        delay={0.12}
                       />
                       <PredictionBlock
                         label="14-Day Forecast"
@@ -773,6 +890,7 @@ export default function PriceDiscoveryPage() {
                           100
                         }
                         icon={CalendarDays}
+                        delay={0.22}
                       />
                     </div>
                   </div>
@@ -780,30 +898,36 @@ export default function PriceDiscoveryPage() {
               </div>
             </Card>
 
-            {/* ---------- Chart ---------- */}
-            <Card>
-              <CardHeader className="flex-row items-center justify-between">
+            {/* ---------- Dramatic Chart ---------- */}
+            <Card className="surface-elevated overflow-hidden border-border/75">
+              <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border/50 bg-card/60">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                  <BarChart3 className="h-4 w-4 text-primary" />
                   Price Trend &amp; Forecast
                 </CardTitle>
                 <div className="flex items-center gap-4 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5">
-                    <span className="inline-block h-2 w-6 rounded-full bg-[hsl(var(--chart-1))]" />
+                    <span className="inline-block h-2.5 w-6 rounded-full bg-[hsl(var(--chart-1))]" />
                     Actual
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="inline-block h-2 w-6 rounded-full bg-[hsl(var(--chart-2))]" style={{ backgroundImage: "repeating-linear-gradient(90deg, hsl(var(--chart-2)) 0 4px, transparent 4px 8px)" }} />
+                    <span
+                      className="inline-block h-2.5 w-6 rounded-full"
+                      style={{
+                        backgroundImage:
+                          "repeating-linear-gradient(90deg, hsl(var(--chart-2)) 0 5px, transparent 5px 9px)",
+                      }}
+                    />
                     Predicted
                   </span>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-6">
                 <div className="h-80 w-full min-w-0">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart
+                    <ComposedChart
                       data={chartData}
-                      margin={{ top: 8, right: 24, left: 8, bottom: 0 }}
+                      margin={{ top: 12, right: 24, left: 8, bottom: 0 }}
                     >
                       <defs>
                         <linearGradient
@@ -816,18 +940,18 @@ export default function PriceDiscoveryPage() {
                           <stop
                             offset="0%"
                             stopColor="hsl(var(--chart-1))"
-                            stopOpacity={0.15}
+                            stopOpacity={0.28}
                           />
                           <stop
                             offset="100%"
                             stopColor="hsl(var(--chart-1))"
-                            stopOpacity={0}
+                            stopOpacity={0.01}
                           />
                         </linearGradient>
                       </defs>
                       <CartesianGrid
                         strokeDasharray="3 3"
-                        className="stroke-border"
+                        className="stroke-border/70"
                         vertical={false}
                       />
                       <XAxis
@@ -842,7 +966,9 @@ export default function PriceDiscoveryPage() {
                         className="fill-muted-foreground"
                         tickLine={false}
                         axisLine={false}
-                        tickFormatter={(v: number) => `₹${v.toLocaleString("en-IN")}`}
+                        tickFormatter={(v: number) =>
+                          `₹${v.toLocaleString("en-IN")}`
+                        }
                         label={{
                           value: `₹${t("perQuintal")}`,
                           angle: -90,
@@ -854,84 +980,90 @@ export default function PriceDiscoveryPage() {
                       <Tooltip
                         content={<ChartTooltip />}
                         cursor={{
-                          stroke: "hsl(var(--muted-foreground))",
+                          stroke: "hsl(var(--primary))",
                           strokeDasharray: "4 4",
-                          strokeOpacity: 0.4,
+                          strokeOpacity: 0.45,
                         }}
                       />
-                      {/* Actual price line */}
-                      <Line
+                      {/* Actual price area + smooth curve (dramatic 1.4s draw-in) */}
+                      <Area
                         type="monotone"
                         isAnimationActive={!reduceMotion}
-                        animationDuration={700}
+                        animationDuration={1400}
+                        animationEasing="ease-out"
                         dataKey="actual"
                         stroke="hsl(var(--chart-1))"
-                        strokeWidth={2.5}
+                        strokeWidth={3}
+                        fill="url(#actualGrad)"
                         dot={false}
                         activeDot={{
-                          r: 5,
+                          r: 6,
                           stroke: "hsl(var(--chart-1))",
-                          strokeWidth: 2,
+                          strokeWidth: 2.5,
                           fill: "hsl(var(--card))",
                         }}
                         connectNulls={false}
                       />
-                      {/* Predicted price line (dashed) */}
+                      {/* Predicted price dashed trajectory */}
                       <Line
                         type="monotone"
-                        animationBegin={650}
+                        animationBegin={950}
                         isAnimationActive={!reduceMotion}
-                        animationDuration={650}
+                        animationDuration={1100}
+                        animationEasing="ease-out"
                         dataKey="predicted"
                         stroke="hsl(var(--chart-2))"
-                        strokeWidth={2.5}
-                        strokeDasharray="6 4"
+                        strokeWidth={3}
+                        strokeDasharray="7 5"
                         dot={{
-                          r: 4,
+                          r: 4.5,
                           stroke: "hsl(var(--chart-2))",
-                          strokeWidth: 2,
+                          strokeWidth: 2.5,
                           fill: "hsl(var(--card))",
                         }}
                         activeDot={{
-                          r: 5,
+                          r: 6.5,
                           stroke: "hsl(var(--chart-2))",
-                          strokeWidth: 2,
+                          strokeWidth: 2.5,
                           fill: "hsl(var(--card))",
                         }}
                         connectNulls={false}
                       />
-                    </LineChart>
+                    </ComposedChart>
                   </ResponsiveContainer>
                 </div>
               </CardContent>
             </Card>
-          </div>
+          </motion.div>
         )}
+      </AnimatePresence>
 
       {/* ===== No search yet ===== */}
       {!loading && !error && !forecast && !searched && (
-        <Card className="forecast-start">
-          <CardContent className="flex flex-col items-center justify-center py-20 px-6 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <Card className="forecast-start relative overflow-hidden border-border/75 topographic-bg">
+          <FloatingShapes variant="ambient" />
+          <CardContent className="relative z-10 flex flex-col items-center justify-center py-20 px-6 text-center">
+            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/12 text-primary ring-1 ring-primary/20 animate-float">
               <BarChart3 className="h-8 w-8" />
             </div>
-            <h3 className="text-lg font-semibold tracking-tight">
+            <h3 className="text-xl font-semibold tracking-tight">
               Choose a market
             </h3>
             <p className="mt-2 max-w-sm text-sm text-muted-foreground leading-relaxed">
               Select a commodity, state, and district above, then click{" "}
-              <strong>Search</strong> to view recent mandi prices and get an
+              <strong>Search</strong> to view recent mandi prices and get an AI
               price forecast.
             </p>
-            <div className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="rounded bg-muted px-2 py-1">Commodity</span>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
+              <span className="rounded-full border border-border/70 bg-card/80 px-3 py-1">Commodity</span>
               <ArrowRight className="h-3 w-3" />
-              <span className="rounded bg-muted px-2 py-1">State</span>
+              <span className="rounded-full border border-border/70 bg-card/80 px-3 py-1">State</span>
               <ArrowRight className="h-3 w-3" />
-              <span className="rounded bg-muted px-2 py-1">District</span>
+              <span className="rounded-full border border-border/70 bg-card/80 px-3 py-1">District</span>
               <ArrowRight className="h-3 w-3" />
-              <span className="rounded bg-primary/10 text-primary px-2 py-1 font-medium">
-                Insights
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 text-primary px-3 py-1 font-medium">
+                <Sparkles className="h-3 w-3 text-accent" />
+                AI Insights
               </span>
             </div>
           </CardContent>
@@ -942,7 +1074,7 @@ export default function PriceDiscoveryPage() {
       {!loading && !error && !forecast && searched && (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-16 px-6 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted text-muted-foreground animate-float">
               <Search className="h-8 w-8" />
             </div>
             <h3 className="text-lg font-semibold tracking-tight">
