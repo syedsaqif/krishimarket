@@ -12,6 +12,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import create_engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker
 
 from app.auth import create_access_token
@@ -147,3 +148,20 @@ class MarketplaceAuditTests(unittest.TestCase):
         self.assertEqual(result.status_code, 422)
         with self.sessions() as db:
             self.assertEqual(db.query(Lot).count(), 1)
+
+
+    def test_health_returns_service_unavailable_when_database_is_down(self):
+        db_error = OperationalError(None, None, ConnectionError("offline"))
+        with patch("app.main.SessionLocal", side_effect=db_error):
+            response = self.client.get("/health")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {"status": "degraded", "database": "unavailable"})
+
+    def test_listings_returns_service_unavailable_when_database_is_down(self):
+        def offline_db():
+            raise OperationalError(None, None, ConnectionError("offline"))
+
+        app.dependency_overrides[get_db] = offline_db
+        response = self.client.get("/lots")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {"detail": "Database temporarily unavailable. Please try again."})

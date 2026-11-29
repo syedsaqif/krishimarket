@@ -18,3 +18,8 @@
 | Browser workflows | Local password login, OTP verification, and farmer listing passed. Admin, buyer, and farmer browser checks covered 15 authenticated page visits, including an authenticated verification document preview. Marathi desktop and Hindi mobile layouts passed. |
 | Render | Frontend revision `2f0aef7` succeeded. 66/66 localized page URLs returned HTTP 200 with the expected language. The updated service worker served live. |
 | Remaining production checks | Backend deployment, database schema and storage settings, runtime logs, and provider-backed workflows require access to authenticated Render configuration. Public API health recovered after a 503. Listings returned HTTP 500 on one check and timed out on another. |
+
+### Backend release follow-up
+
+- Render returned HTTP 200 with a degraded database health body, then served a listing. Prices timed out on the same check.
+- Added HTTP 503 coverage for a failing database health probe and unavailable listings. All 24 backend tests passed.

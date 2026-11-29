@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
 from apscheduler.schedulers.background import BackgroundScheduler
 from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
 
 from app.database import engine, Base, SessionLocal, ensure_sqlite_schema
 from app import models  # noqa: F401
@@ -123,6 +124,21 @@ async def request_validation_error(request: Request, exception: RequestValidatio
         for error in exception.errors()
     ]
     return JSONResponse({"detail": errors}, status_code=422)
+
+
+@app.exception_handler(OperationalError)
+async def database_operation_error(request: Request, exception: OperationalError):
+    driver_error = exception.orig
+    error_code = getattr(driver_error, "sqlstate", None) or getattr(driver_error, "pgcode", None)
+    logger.warning(
+        "Database operation unavailable on %s (%s)",
+        request.method,
+        error_code or type(driver_error).__name__,
+    )
+    return JSONResponse(
+        {"detail": "Database temporarily unavailable. Please try again."},
+        status_code=503,
+    )
 
 
 cors_origins_env = os.getenv("CORS_ORIGINS", "")
