@@ -73,6 +73,7 @@ export function DeliveryStatusTracker({
           return (
             <div
               key={step.key}
+              data-current-step={isCurrent || undefined}
               className="relative flex flex-1 flex-col items-center"
             >
               {/* Connector line (before this node) */}

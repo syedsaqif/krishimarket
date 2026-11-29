@@ -98,7 +98,7 @@ function MyDisputesInner() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 py-6">
-      <div>
+      <div className="route-mast ">
         <h1 className="text-2xl font-bold tracking-tight">{t("myDisputesTitle")}</h1>
         <p className="text-sm text-muted-foreground">{t("myDisputesSubtitle")}</p>
       </div>

@@ -64,7 +64,7 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 py-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="route-mast flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <UserIcon className="h-6 w-6" aria-hidden="true" />

@@ -1,5 +1,7 @@
 "use client";
 
+import "./[locale]/globals.css";
+import "./[locale]/cinema.css";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sprout, Home, Search, ArrowLeft } from "lucide-react";
@@ -8,7 +10,7 @@ export default function NotFoundPage() {
   return (
     <html lang="en">
       <body>
-    <div className="flex min-h-[calc(100vh-14rem)] flex-col items-center justify-center px-4 text-center">
+    <div className="error-scene flex min-h-[calc(100vh-14rem)] flex-col items-center justify-center px-4 text-center">
       {/* Decorative background */}
       <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <div className="absolute left-1/2 top-1/3 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-3xl" />

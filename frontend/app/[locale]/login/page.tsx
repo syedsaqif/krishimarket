@@ -197,7 +197,7 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <Label htmlFor="login-otp">{otpT("codeLabel", { phone })}</Label>
                 <Input
-                  id="login-otp"
+                  id="login-otp" autoFocus
                   type="text"
                   inputMode="numeric"
                   maxLength={6}

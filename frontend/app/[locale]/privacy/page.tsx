@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8 py-8">
       {/* Header */}
-      <div className="space-y-3">
+      <div className="route-mast space-y-3">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"

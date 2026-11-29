@@ -14,7 +14,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import { MarketStage } from "@/components/market-stage";
 import "./globals.css";
+import "./cinema.css";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -129,9 +131,7 @@ export default async function LocaleLayout({
           <AuthProvider>
             <NextIntlClientProvider locale={locale} messages={messages}>
               <Navbar />
-              <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
-                {children}
-              </main>
+              <MarketStage>{children}</MarketStage>
               <Footer />
               <CookieConsent />
               <Suspense fallback={null}>

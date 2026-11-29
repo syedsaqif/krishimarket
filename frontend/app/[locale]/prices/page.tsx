@@ -300,8 +300,17 @@ export default function PriceDiscoveryPage() {
 
   /* ---------- data state ---------- */
   const [prices, setPrices] = useState<PriceRecord[] | null>(null);
+  const [marketLabel, setMarketLabel] = useState("");
   const [forecast, setForecast] = useState<ForecastResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(true);
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduceMotion(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -366,6 +375,7 @@ export default function PriceDiscoveryPage() {
         }))
         .sort((a, b) => a.date.localeCompare(b.date));
       setPrices(priceData);
+      setMarketLabel([commodity, district, state].join(", "));
       setForecast(forecastData);
     } catch (err) {
       setError(
@@ -537,7 +547,7 @@ export default function PriceDiscoveryPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* ===== Page header ===== */}
-      <div className="space-y-1">
+      <div className="route-mast space-y-1">
         <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
           <BarChart3 className="h-6 w-6 text-primary" />
           Price Discovery
@@ -676,7 +686,7 @@ export default function PriceDiscoveryPage() {
                   <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
                     {/* Left — badge + current price + reason */}
                     <div className="space-y-3 flex-1">
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         <span
                           className={cn(
                             "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm tracking-wide",
@@ -730,11 +740,12 @@ export default function PriceDiscoveryPage() {
                       </div>
 
                       <div className="space-y-0.5">
+                        <h2 className="font-display text-xl">{marketLabel}</h2>
                         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                           <IndianRupee className="h-3 w-3" />
                           Current Modal Price
                         </p>
-                        <p className="text-4xl font-extrabold tracking-tight">
+                        <p className="forecast-quote text-4xl font-extrabold tracking-tight">
                           {formatINR(forecast.current_price)}
                           <span className="ml-1 text-base font-normal text-muted-foreground">
                             {t("perQuintal")}
@@ -859,6 +870,8 @@ export default function PriceDiscoveryPage() {
                       {/* Actual price line */}
                       <Line
                         type="monotone"
+                        isAnimationActive={!reduceMotion}
+                        animationDuration={700}
                         dataKey="actual"
                         stroke="hsl(var(--chart-1))"
                         strokeWidth={2.5}
@@ -874,6 +887,9 @@ export default function PriceDiscoveryPage() {
                       {/* Predicted price line (dashed) */}
                       <Line
                         type="monotone"
+                        animationBegin={650}
+                        isAnimationActive={!reduceMotion}
+                        animationDuration={650}
                         dataKey="predicted"
                         stroke="hsl(var(--chart-2))"
                         strokeWidth={2.5}
@@ -902,7 +918,7 @@ export default function PriceDiscoveryPage() {
 
       {/* ===== No search yet ===== */}
       {!loading && !error && !forecast && !searched && (
-        <Card className="border-dashed">
+        <Card className="forecast-start">
           <CardContent className="flex flex-col items-center justify-center py-20 px-6 text-center">
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BarChart3 className="h-8 w-8" />

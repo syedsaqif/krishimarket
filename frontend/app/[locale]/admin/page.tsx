@@ -176,7 +176,7 @@ function AdminPanelInner() {
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6">
       {/* Header */}
-      <div className="flex flex-col gap-1">
+      <div className="route-mast flex flex-col gap-1">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-7 w-7 text-emerald-600" />
           <h1 className="text-2xl font-bold tracking-tight">Admin Panel</h1>

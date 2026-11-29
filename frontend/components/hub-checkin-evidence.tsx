@@ -358,7 +358,7 @@ export function HubCheckinEvidence({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
         >
-          <div className="relative max-h-[90vh] max-w-2xl overflow-hidden rounded-xl bg-card p-2 shadow-2xl">
+          <div className="evidence-view relative max-h-[90vh] max-w-2xl overflow-hidden rounded-xl bg-card p-2 shadow-2xl">
             <button
               onClick={() => setPhotoModalOpen(false)}
               className="absolute right-4 top-4 z-10 rounded-full bg-black/60 p-1.5 text-white hover:bg-black"

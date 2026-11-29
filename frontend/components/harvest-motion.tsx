@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
 
@@ -17,12 +17,12 @@ export function HarvestMotion({ children }: { children: ReactNode }) {
     }, { threshold: 0.12 });
     container.querySelectorAll("[data-reveal]").forEach(panel => observer.observe(panel));
 
-    const arch = container.querySelector<HTMLElement>(".harvest-arch");
-    const motion = matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const scene = container.querySelector<HTMLElement>(".field-scene");
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     let frame = 0;
     function paint() {
       frame = 0;
-      arch?.style.setProperty("--drift", Math.min(42, Math.max(0, window.scrollY * 0.075)) + "px");
+      scene?.style.setProperty("--drift", Math.min(125, Math.max(0, window.scrollY * 0.24)) + "px");
     }
     function scroll() {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -35,7 +35,7 @@ export function HarvestMotion({ children }: { children: ReactNode }) {
         paint();
         window.addEventListener("scroll", scroll, { passive: true });
       } else {
-        arch?.style.removeProperty("--drift");
+        scene?.style.removeProperty("--drift");
       }
     }
     configure();

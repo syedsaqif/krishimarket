@@ -1,5 +1,7 @@
 "use client";
 
+import { LotCover } from "@/components/lot-cover";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -197,7 +199,8 @@ export default function LotDetailPage() {
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
               <Card>
-                <CardHeader className="pb-4">
+                <LotCover lot={lot} />
+                  <CardHeader className="pb-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">

@@ -1,5 +1,7 @@
 "use client";
 
+import { LotCover } from "@/components/lot-cover";
+
 import { useEffect, useState, FormEvent, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { FarmerRouteGuard } from "@/components/farmer-route-guard";
@@ -215,7 +217,7 @@ function FarmerLotsInner() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="route-mast flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
@@ -516,6 +518,7 @@ function FarmerLotsInner() {
                 className="flex flex-col justify-between overflow-hidden transition-all duration-200 hover:shadow-md border border-border/80"
               >
                 <div>
+                  <LotCover lot={lot} />
                   <CardHeader className="pb-3.5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">

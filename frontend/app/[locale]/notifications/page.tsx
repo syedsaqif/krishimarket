@@ -64,7 +64,7 @@ function NotificationsInner() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 py-6">
-      <div className="flex items-center justify-between">
+      <div className="route-mast flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
@@ -99,6 +99,7 @@ function NotificationsInner() {
             <button
               key={n.id}
               type="button"
+              data-read={n.is_read}
               onClick={() => markRead(n.id)}
               className={cn(
                 "block w-full rounded-lg border border-border bg-card p-4 text-left transition-colors hover:bg-muted",

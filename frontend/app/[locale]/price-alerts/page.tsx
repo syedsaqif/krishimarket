@@ -119,7 +119,7 @@ function PriceAlertsInner() {
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-8">
-      <div>
+      <div className="route-mast ">
         <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { LotCover } from "@/components/lot-cover";
+
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -152,7 +154,7 @@ export default function BrowseLotsPage() {
       )}
 
       {/* Page heading */}
-      <div>
+      <div className="route-mast ">
         <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
@@ -347,6 +349,7 @@ export default function BrowseLotsPage() {
                 className="group block min-w-0"
               >
                 <Card className="h-full overflow-hidden transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/30">
+                  <LotCover lot={lot} />
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-3 min-w-0">
                       <div className="min-w-0 flex-1">
