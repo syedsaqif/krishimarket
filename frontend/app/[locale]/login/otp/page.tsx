@@ -3,7 +3,7 @@
 import { useState, FormEvent, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth-context";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, otpCooldown } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,6 +54,12 @@ export default function OtpLoginPage() {
         toast.success(t("sentToast"));
       }
     } catch (err) {
+      const cooldown = otpCooldown(err);
+      if (cooldown) {
+        setStep("otp");
+        setResendIn(cooldown.seconds);
+        return;
+      }
       toast.error(err instanceof Error ? err.message : t("invalid"));
     } finally {
       setIsSubmitting(false);

@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import re
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
@@ -12,7 +13,7 @@ from app.auth import (
     decode_refresh_token, get_current_user,
 )
 from app.services.otp_service import (
-    create_otp_record, invalidate_otp, verify_and_consume_otp, send_otp_sms, local_otp_enabled,
+    create_otp_record, otp_delivery_slot, OtpCooldown, verify_and_consume_otp, send_otp_sms, local_otp_enabled,
 )
 from app.sanitize import sanitize_string
 from app.rate_limiter import create_rate_limiter
@@ -226,11 +227,19 @@ def _dev_otp_response(otp_plain: str) -> dict[str, str | int]:
 
 
 async def _send_new_otp(db: Session, phone: str, purpose: OtpPurpose) -> dict[str, str | int]:
-    """Create and deliver an OTP, invalidating it if the SMS gateway fails."""
-    record, otp_plain = create_otp_record(db, phone, purpose)
-    if not await send_otp_sms(phone, otp_plain):
-        invalidate_otp(db, record)
-        raise HTTPException(status_code=502, detail="Failed to send OTP. Please try again.")
+    """Persist a challenge only after the gateway accepts it."""
+    try:
+        with otp_delivery_slot(db, phone, purpose):
+            record, otp_plain = create_otp_record(db, phone, purpose)
+            if not await send_otp_sms(phone, otp_plain):
+                db.rollback()
+                raise HTTPException(status_code=502, detail="Failed to send OTP. Please try again.")
+            record.created_at = datetime.now(timezone.utc)
+            db.commit()
+    except OtpCooldown as exc:
+        raise HTTPException(status_code=429, detail={
+            "message": str(exc), "retry_after_seconds": exc.seconds, "phone": phone,
+        }, headers={"Retry-After": str(exc.seconds)}) from exc
     return _dev_otp_response(otp_plain)
 
 

@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAuth, UserRole } from "@/lib/auth-context";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, otpCooldown } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -82,6 +82,12 @@ export default function RegisterPage() {
       setStep("otp");
       setResendIn(60);
     } catch (err) {
+      const cooldown = otpCooldown(err);
+      if (cooldown) {
+        setStep("otp");
+        setResendIn(cooldown.seconds);
+        return;
+      }
       setError(err instanceof Error ? err.message : t("failed"));
     } finally {
       setIsSubmitting(false);
@@ -209,11 +215,11 @@ export default function RegisterPage() {
                     <FieldError message={fieldErrors.email} />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="password">{t("passwordPlaceholder")}</Label>
+                    <Label htmlFor="password">{t("password")}</Label>
                     <Input
                       id="password"
                       type="password"
-                      placeholder={t("passwordPlaceholder")}
+                      aria-describedby="password-hint"
                       value={password}
                       onChange={(event) => {
                         setPassword(event.target.value);
@@ -224,6 +230,7 @@ export default function RegisterPage() {
                       disabled={isSubmitting}
                       aria-invalid={!!fieldErrors.password}
                     />
+                    <p id="password-hint" className="text-xs text-muted-foreground">{t("passwordPlaceholder")}</p>
                     <FieldError message={fieldErrors.password} />
                   </div>
                 </div>

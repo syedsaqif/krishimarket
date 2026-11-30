@@ -1,5 +1,5 @@
 export interface ApiErrorData {
-  detail?: string | { message: string }[];
+  detail?: { message: string; phone?: string; retry_after_seconds?: number } | string | { message: string }[];
   message?: string;
   [key: string]: unknown;
 }
@@ -73,6 +73,7 @@ function buildUrlWithParams(
 function extractErrorMessage(status: number, data: ApiErrorData): string {
   if (data.detail) {
     if (typeof data.detail === "string") return data.detail;
+    if (!Array.isArray(data.detail)) return data.detail.message;
     if (Array.isArray(data.detail)) {
       const first = data.detail[0];
       if (first && typeof first === "object") {
@@ -164,4 +165,14 @@ export async function apiFetchBlob(path: string): Promise<Blob> {
     throw new ApiError(extractErrorMessage(response.status, data), response.status, data);
   }
   return response.blob();
+}
+
+export function otpCooldown(error: unknown) {
+  if (!(error instanceof ApiError) || error.status !== 429) return null;
+  const detail = error.data.detail;
+  if (detail && typeof detail === "object" && !Array.isArray(detail)
+      && typeof detail.retry_after_seconds === "number" && typeof detail.phone === "string") {
+    return { seconds: detail.retry_after_seconds, phone: detail.phone };
+  }
+  return null;
 }

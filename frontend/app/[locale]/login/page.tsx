@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth-context";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, otpCooldown } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,6 +81,13 @@ export default function LoginPage() {
       setStep("otp");
       setResendIn(60);
     } catch (err) {
+      const cooldown = otpCooldown(err);
+      if (cooldown) {
+        setPhone(cooldown.phone);
+        setStep("otp");
+        setResendIn(cooldown.seconds);
+        return;
+      }
       setError(err instanceof Error ? err.message : t("loginFailed"));
     } finally {
       setIsSubmitting(false);

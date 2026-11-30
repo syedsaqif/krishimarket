@@ -6,6 +6,10 @@ Local development can return test codes without an SMS provider.
 """
 
 import os
+from contextlib import contextmanager
+from threading import Lock
+from urllib.parse import quote
+import math
 import secrets
 import logging
 from datetime import datetime, timedelta, timezone
@@ -13,11 +17,14 @@ from datetime import datetime, timedelta, timezone
 import httpx
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
-from sqlalchemy import func as sa_func, update
+from sqlalchemy import func as sa_func, update, text
 
 from app.models import OtpRequest, OtpPurpose
 
 logger = logging.getLogger(__name__)
+# The legacy provider embeds credentials and codes in its request path.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 # Use bcrypt for OTP hashing (same library as passwords, but OTPs are
 # short-lived so the slower hash is acceptable for rate-limited requests)
@@ -52,10 +59,10 @@ def generate_otp() -> str:
     return f"{secrets.randbelow(10 ** OTP_LENGTH):0{OTP_LENGTH}d}"
 
 
-def invalidate_otp(db: Session, otp_record: OtpRequest) -> None:
-    """Prevent a code from being used when delivery was unsuccessful."""
-    otp_record.is_used = True
-    db.commit()
+class OtpCooldown(ValueError):
+    def __init__(self, seconds: int):
+        self.seconds = seconds
+        super().__init__(f"Please wait {seconds} seconds before requesting a new OTP.")
 
 
 def hash_otp(otp: str) -> str:
@@ -89,11 +96,6 @@ def check_rate_limit(db: Session, phone: str, purpose: OtpPurpose) -> None:
         .scalar()
     )
 
-    if recent_count >= MAX_OTP_REQUESTS_PER_WINDOW:
-        raise ValueError(
-            f"Too many OTP requests. Please wait before requesting again."
-        )
-
     # Check resend cooldown — most recent request must be > RESEND_COOLDOWN ago
     last_request = (
         db.query(OtpRequest)
@@ -111,10 +113,15 @@ def check_rate_limit(db: Session, phone: str, purpose: OtpPurpose) -> None:
             last_created = last_created.replace(tzinfo=timezone.utc)
         elapsed = (now - last_created).total_seconds()
         if elapsed < RESEND_COOLDOWN_SECONDS:
-            wait = int(RESEND_COOLDOWN_SECONDS - elapsed)
-            raise ValueError(
-                f"Please wait {wait} seconds before requesting a new OTP."
-            )
+            wait = math.ceil(RESEND_COOLDOWN_SECONDS - elapsed)
+            if last_request.is_used or last_request.attempt_count >= MAX_VERIFY_ATTEMPTS:
+                raise ValueError(f"Please wait {wait} seconds before requesting a new OTP.")
+            raise OtpCooldown(wait)
+
+    if recent_count >= MAX_OTP_REQUESTS_PER_WINDOW:
+        raise ValueError(
+            f"Too many OTP requests. Please wait before requesting again."
+        )
 
 
 def check_attempt_limit(otp_record: OtpRequest) -> None:
@@ -126,6 +133,35 @@ def check_attempt_limit(otp_record: OtpRequest) -> None:
 
 
 # ── OTP record management ───────────────────────────────────────────
+
+_pending = set()
+_pending_lock = Lock()
+
+
+@contextmanager
+def otp_delivery_slot(db: Session, phone: str, purpose: OtpPurpose):
+    key = (phone, purpose.value)
+    if db.get_bind().dialect.name == "postgresql":
+        acquired = db.scalar(
+            text("SELECT pg_try_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"otp:{purpose.value}:{phone}"},
+        )
+        if not acquired:
+            raise ValueError("An OTP request is already in progress.")
+        yield
+        return
+
+    # Local SQLite deployments run in a single process.
+    with _pending_lock:
+        if key in _pending:
+            raise ValueError("An OTP request is already in progress.")
+        _pending.add(key)
+    try:
+        yield
+    finally:
+        with _pending_lock:
+            _pending.remove(key)
+
 
 def create_otp_record(
     db: Session, phone: str, purpose: OtpPurpose
@@ -148,8 +184,7 @@ def create_otp_record(
         expires_at=datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRY_MINUTES),
     )
     db.add(record)
-    db.commit()
-    db.refresh(record)
+    # Commit only once the provider accepts the message.
 
     return record, otp_plain
 
@@ -229,8 +264,12 @@ async def send_otp_sms(phone: str, otp: str) -> bool:
     try:
         # 2Factor.in transactional SMS API
         url = f"{SMS_API_BASE}/{SMS_API_KEY}/SMS/{phone}/{otp}"
+        template = os.getenv("SMS_TEMPLATE_NAME", "").strip()
+        if template:
+            url += "/" + quote(template, safe="")
         async with httpx.AsyncClient(timeout=15) as client:
-            response = await client.get(url)
+            response = await client.post(url)
+            response.raise_for_status()
             data = response.json()
 
         if data.get("Status") == "Success":
@@ -240,6 +279,12 @@ async def send_otp_sms(phone: str, otp: str) -> bool:
             logger.error("[OTP] SMS provider rejected delivery")
             return False
 
+    except httpx.TimeoutException:
+        logger.warning("[OTP] SMS provider timed out")
+        return False
+    except httpx.HTTPStatusError as exc:
+        logger.warning("[OTP] SMS provider returned HTTP %s", exc.response.status_code)
+        return False
     except Exception as e:
         logger.error("[OTP] SMS delivery failed (%s)", type(e).__name__)
         return False

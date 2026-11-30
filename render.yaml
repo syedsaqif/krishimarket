@@ -8,6 +8,8 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: SMS_API_KEY
+        sync: false
       - key: KRISHIMARKET_SIGNING_KEY
         generateValue: true
 

@@ -1,5 +1,7 @@
 """End-to-end checks for the OTP-gated authentication flows."""
 
+from datetime import datetime, timedelta, timezone
+from unittest.mock import AsyncMock, patch
 import os
 import sys
 import tempfile
@@ -50,6 +52,70 @@ class OtpAuthenticationFlowTests(unittest.TestCase):
         cls.client.close()
         cls.engine.dispose()
         cls.temp_dir.cleanup()
+
+    def setUp(self):
+        from app.rate_limiter import _SlidingWindowLimiter
+        limiter = patch("app.rate_limiter._limiter", _SlidingWindowLimiter())
+        limiter.start()
+        self.addCleanup(limiter.stop)
+
+    def test_failed_delivery_retry_and_failed_resend(self):
+        from app.models import OtpRequest
+        phone = "9876500123"
+        email = "retry@example.com"
+        request = {"phone": phone, "email": email, "purpose": "signup"}
+        with patch("app.routers.auth.send_otp_sms", new_callable=AsyncMock) as send:
+            send.side_effect = [False, True, False]
+            failed = self.client.post("/auth/otp/request", json=request)
+            self.assertEqual(failed.status_code, 502)
+            code = self.request_signup_otp(phone, email)
+            cooldown = self.client.post("/auth/otp/request", json=request)
+            self.assertEqual(cooldown.status_code, 429)
+            self.assertGreater(cooldown.json()["detail"]["retry_after_seconds"], 0)
+            with self.TestingSessionLocal.begin() as db:
+                record = db.query(OtpRequest).filter_by(phone_number=phone).one()
+                record.created_at = datetime.now(timezone.utc) - timedelta(seconds=65)
+            from app.rate_limiter import _SlidingWindowLimiter
+            with patch("app.rate_limiter._limiter", _SlidingWindowLimiter()):
+                self.assertEqual(self.client.post("/auth/otp/request", json=request).status_code, 502)
+        details = dict(request, name="Test Buyer", role="buyer", password="Password1", otp=code)
+        self.assertEqual(self.client.post("/auth/otp/verify", json=details).status_code, 200)
+        self.assertEqual(self.client.post("/auth/otp/verify", json=details).status_code, 400)
+
+    def test_duplicate_phone_login_during_delivery_sends_one_sms(self):
+        phone = "9876500125"
+        self.create_user(phone, "duplicate@example.com")
+        request = {"phone": phone, "purpose": "login"}
+
+        async def receive_sms(number, code):
+            duplicate = self.client.post("/auth/otp/request", json=request)
+            self.assertEqual(duplicate.status_code, 429)
+            return True
+
+        with patch("app.routers.auth.send_otp_sms", side_effect=receive_sms) as send:
+            challenge = self.client.post("/auth/otp/request", json=request)
+            self.assertEqual(challenge.status_code, 200)
+            send.assert_awaited_once()
+        completed = self.client.post("/auth/otp/verify", json=dict(request, otp=challenge.json()["dev_otp"]))
+        self.assertIn("access_token", completed.json())
+
+    def test_phone_login_and_password_recovery(self):
+        from app.models import OtpRequest, OtpPurpose
+        phone = "9876500124"
+        self.create_user(phone, "recovery@example.com")
+        request = {"phone": phone, "purpose": "login"}
+        challenge = self.client.post("/auth/otp/request", json=request)
+        self.assertEqual(challenge.status_code, 200)
+        with self.TestingSessionLocal.begin() as db:
+            record = db.query(OtpRequest).filter_by(phone_number=phone, purpose=OtpPurpose.login).one()
+            record.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        expired = dict(request, otp=challenge.json()["dev_otp"])
+        self.assertEqual(self.client.post("/auth/otp/verify", json=expired).status_code, 400)
+        reset = self.client.post("/auth/password/forgot", json={"phone": phone})
+        result = self.client.post("/auth/password/reset", json={
+            "phone": phone, "otp": reset.json()["dev_otp"], "new_password": "Changed123"
+        })
+        self.assertEqual(result.status_code, 200)
 
     def request_signup_otp(self, phone: str, email: str) -> str:
         response = self.client.post(
